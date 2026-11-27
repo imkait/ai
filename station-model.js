@@ -176,6 +176,8 @@ window.createStation = function createStation() {
   }
   const ai=modules[0]; ai.rotation.y=-.24;
   pressureHull(ai,2.46,1.75,2.40);
+  const faceRear=[0,Math.PI,0];
+  badge(ai,'AI概論',0,0,-1.25,1.70,.53,faceRear);
   // Raised service placards and access hatches break up broad armor panels.
   for(const x of [-.60,.60]){
     box(ai,graphite,x,.895,-.73,.36,.039,.37);
@@ -199,6 +201,7 @@ window.createStation = function createStation() {
   }
   const studio=modules[1]; studio.rotation.y=-.48;
   barrel(studio,hull,0,-.23,0,2.39,.82,2.57);
+  badge(studio,'TM',0,-.23,-1.29,1.12,.36,faceRear);
   box(studio,graphite,0,.125,0,2.00,.12,2.44);
   const glass=new T.MeshStandardMaterial({color:0x83c4cd,metalness:.23,roughness:.18,transparent:true,opacity:.23,depthWrite:false,side:T.DoubleSide});
   const frame=[[-1.0,.13],[-1.0,.65],[-.65,1.10],[.65,1.10],[1.0,.65],[1.0,.13]];
@@ -231,6 +234,7 @@ window.createStation = function createStation() {
   badge(studio,'TM',0,-.20,1.30,.83,.32);
   const optical=modules[2]; optical.rotation.y=.51;
   pressureHull(optical,2.23,1.99,2.17);
+  badge(optical,'OpenCV',0,0,-1.14,1.78,.56,faceRear);
   box(optical,graphite,0,1.035,-.18,.88,.06,.95);
   box(optical,ceramic,0,1.076,-.18,.80,.032,.88);
   badge(optical,'CV-03',0,1.098,-.17,.70,.25,[-Math.PI/2,0,0]);
@@ -257,6 +261,7 @@ window.createStation = function createStation() {
   }
   const tracking=modules[3]; tracking.rotation.y=-.19;
   pressureHull(tracking,2.04,1.40,1.97);
+  badge(tracking,'YOLO',0,0,-1.04,1.46,.46,faceRear);
   barrel(tracking,ceramic,0,0,1.00,1.83,1.25,.11);
   badge(tracking,'YOLO',0,.04,1.07,1.18,.39);
   drum(tracking,titanium,.13,.72,-.15,1.23,.18);

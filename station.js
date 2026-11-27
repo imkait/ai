@@ -79,9 +79,10 @@
     let visible = true;
     let last = 0;
     let drag = null;
+    let entry = null;
 
     function select(index) {
-      if (index === selected) return;
+      if (entry || index === selected) return;
       selected = index;
       station.setActive(index);
       courses.forEach((course, i) => {
@@ -91,10 +92,40 @@
       requestFrame();
     }
 
-    function positionCamera() {
-      camera.position.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(27);
+    function positionCamera(distance = 27) {
+      camera.position.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(distance).add(origin);
       camera.lookAt(origin);
       camera.updateMatrixWorld();
+    }
+
+    function enterCourse(index) {
+      if (entry) return;
+      const href = courses[index].href;
+      if (canvas.hidden || reduced.matches) {
+        location.assign(href);
+        return;
+      }
+      select(index);
+      const group = station.modules[index];
+      // Measure the silhouette in the cabin's own front view.
+      const frontBounds = new THREE.Box3();
+      const inverse = group.matrixWorld.clone().invert();
+      group.traverse(mesh => {
+        if (!mesh.isMesh) return;
+        if (!mesh.boundingBox) mesh.computeBoundingBox();
+        const local = inverse.clone().multiply(mesh.matrixWorld);
+        frontBounds.union(mesh.boundingBox.clone().applyMatrix4(local));
+      });
+      const turn = group.rotation.y - yaw;
+      entry = {
+        href, start: performance.now(), yaw, pitch,
+        turn: Math.atan2(Math.sin(turn), Math.cos(turn)),
+        center: group.localToWorld(frontBounds.getCenter(new THREE.Vector3())),
+        size: frontBounds.getSize(new THREE.Vector3())
+      };
+      drag = null;
+      stage.classList.add('entering');
+      resize();
     }
 
     function resize() {
@@ -117,6 +148,22 @@
       const delta = Math.min((time - last) / 1000, .06);
       last = time;
       if (!paused) station.ring.rotation.y += delta * .045;
+      if (entry) {
+        const elapsed = time - entry.start;
+        const turn = THREE.MathUtils.smoothstep(elapsed, 0, 820);
+        const approach = THREE.MathUtils.smoothstep(elapsed, 680, 1580);
+        yaw = entry.yaw + entry.turn * turn;
+        pitch = entry.pitch * (1 - turn);
+        origin.copy(entry.center).multiplyScalar(turn);
+        const zoom = .96 * Math.min(2 * camera.right / entry.size.x, 2 * camera.top / entry.size.y);
+        camera.zoom = Math.pow(zoom, approach);
+        camera.updateProjectionMatrix();
+        positionCamera(27 - 24 * approach);
+        renderer.render(scene, camera);
+        if (elapsed >= 1780) location.assign(entry.href);
+        else requestFrame();
+        return;
+      }
       positionCamera();
       renderer.render(scene, camera);
       anchors.forEach((anchor, i) => {
@@ -161,10 +208,15 @@
       for (const link of [course, buttons[i]]) {
         link.addEventListener('pointerenter', () => select(i));
         link.addEventListener('focus', () => select(i));
+        link.addEventListener('click', event => {
+          if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || canvas.hidden) return;
+          event.preventDefault();
+          enterCourse(i);
+        });
       }
     }
     canvas.addEventListener('pointerdown', event => {
-      if (!event.isPrimary || event.button !== 0) return;
+      if (entry || !event.isPrimary || event.button !== 0) return;
       drag = { id: event.pointerId, x: event.clientX, y: event.clientY, yaw, pitch, moved: false };
       canvas.setPointerCapture(event.pointerId);
     });
@@ -190,10 +242,23 @@
       const i = drag.moved ? -1 : hit(event);
       drag = null;
       canvas.style.cursor = 'grab';
-      if (i >= 0) location.assign(courses[i].href);
+      if (i >= 0) enterCourse(i);
     });
     canvas.addEventListener('lostpointercapture', () => { drag = null; });
-    canvas.addEventListener('webglcontextlost', showFallback);
+    canvas.addEventListener('webglcontextlost', () => {
+      showFallback();
+      if (entry) location.assign(entry.href);
+    });
+    window.addEventListener('pageshow', event => {
+      if (!event.persisted || !entry) return;
+      yaw = entry.yaw;
+      pitch = entry.pitch;
+      entry = null;
+      origin.set(0, 0, 0);
+      camera.zoom = 1;
+      stage.classList.remove('entering');
+      resize();
+    });
     document.addEventListener('visibilitychange', requestFrame);
     new ResizeObserver(resize).observe(stage);
     new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; requestFrame(); }).observe(stage);
