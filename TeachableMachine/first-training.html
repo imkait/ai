@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="用 Teachable Machine 完成第一次圖片分類訓練，測試模型在不同背景下的表現。">
+  <title>第一次訓練｜AI 實驗手冊</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要內容</a>
+  <header class="site-header"><div class="header-inner"><a class="brand" href="index.html" aria-label="AI 實驗手冊首頁"><span class="brand-mark" aria-hidden="true">[↗]</span><span>AI 實驗手冊<small>TEACHABLE MACHINE LAB</small></span></a><nav class="main-nav" aria-label="主要導覽"><a class="nav-home" href="index.html#route">學習路線</a><details class="nav-lessons"><summary>選擇單元 <span aria-hidden="true">⌄</span></summary><div class="nav-menu"><a href="ai-basics.html">01 認識 AI</a><a href="first-training.html" aria-current="page">02 第一次訓練</a><a href="project-types.html">03 三種專案</a><a href="model-testing.html">04 模型判錯與改進</a><a href="training-parameters.html">05 進階訓練參數</a><a href="export-formats.html">06 模型匯出格式</a><a href="responsible-ai.html">07 負責任使用 AI</a><a href="final-challenge.html">08 成果挑戰</a></div></details></nav></div></header>
+  <main id="main" class="lesson-page wrap">
+    <aside class="lesson-sidebar" aria-label="本頁目錄"><div class="sidebar-inner"><p>單元 02 / 實作</p><a href="#prepare">準備材料</a><a href="#steps">訓練步驟</a><a href="#test">改變條件</a><a href="#reflect">觀察與解釋</a><a href="#classroom">課堂活動</a><a class="sidebar-back" href="index.html">← 回學習路線</a></div></aside>
+    <article class="lesson-content">
+      <div class="lesson-kicker"><span>UNIT 02</span><span>約 25 分鐘</span></div>
+      <h1>第一次訓練：<br><em>讓模型辨認手勢。</em></h1>
+      <p class="lesson-intro">這次使用 Teachable Machine 的圖片專案，讓模型辨認「剪刀」「石頭」「布」三種手勢照片，再換個背景測試。重點不是追求一次成功，而是找出它在哪裡容易判錯。</p>
+      <div class="learning-goals"><strong>學完這頁，你可以</strong><ul><li>完成資料蒐集、訓練、測試的基本流程。</li><li>用一次對照測試說明資料多樣性的重要。</li></ul></div>
+      <section class="lesson-section" id="prepare"><p class="section-index">01 / 準備</p><h2>一隻手、三種手勢、兩種背景</h2><div class="material-grid"><div><span class="material-symbol" aria-hidden="true">✌</span><strong>剪刀</strong><small>伸出食指與中指</small></div><div><span class="material-symbol" aria-hidden="true">●</span><strong>石頭</strong><small>手指握成拳頭</small></div><div><span class="material-symbol" aria-hidden="true">▤</span><strong>布</strong><small>手掌張開，另外準備兩種背景</small></div></div><p class="callout">這是<strong>圖片分類</strong>實驗：拍攝手部畫面即可，不需要拍到臉或姓名。使用同學的手部照片前，先取得同意；不方便開攝影機時，可使用自己準備的手勢照片。</p></section>
+      <section class="lesson-section" id="steps"><p class="section-index">02 / 動手操作</p><h2>建立你的第一個分類模型</h2><ol class="step-list"><li><span>01</span><div><h3>開啟 Teachable Machine</h3><p>前往官方網站，選擇「開始使用」並建立<strong>圖片專案</strong>。</p><a class="inline-link" href="https://teachablemachine.withgoogle.com/" target="_blank" rel="noopener noreferrer">開啟 Teachable Machine 官方網站 <span aria-hidden="true">↗</span></a></div></li><li><span>02</span><div><h3>建立三個類別</h3><p>將類別命名為「剪刀」「石頭」「布」。先在同一種背景下，為每類拍攝數量相近的多張手部照片；讓手完整入鏡，稍微改變位置與角度。</p></div></li><li><span>03</span><div><h3>開始訓練</h3><p>確認三個類別都有範例後，按下「訓練模型」。等待訓練完成，觀察預覽區的分類結果。</p></div></li><li><span>04</span><div><h3>先用原背景測試</h3><p>重新做出三種手勢，各測試幾次，記下模型判斷是否穩定。不要只用訓練時拍過的畫面測試。</p></div></li></ol></section>
+      <section class="lesson-section" id="test"><p class="section-index">03 / 改變條件</p><h2>現在，換個背景。</h2><p>保留同一個模型，在另一種背景下重新做出剪刀、石頭、布。盡量使用同一隻手，讓光線、距離與角度接近，才比較容易看出背景造成的差異。</p><div class="experiment-grid"><div><span>測試 A</span><strong>原本的背景</strong><p>模型對三種手勢的判斷如何？</p></div><div><span>測試 B</span><strong>新的背景</strong><p>結果有沒有改變？哪一種手勢比較容易判錯？</p></div></div><div class="thought-card"><span class="thought-mark" aria-hidden="true">!</span><div><strong>一次只改一個條件</strong><p>如果同時換背景、換手、換光線，就很難知道什麼造成結果改變。</p></div></div></section>
+      <section class="lesson-section" id="reflect"><p class="section-index">04 / 解釋結果</p><h2>觀察比「成功」更重要</h2><div class="reflection-list"><p><span>1</span>你的模型在哪個條件下表現較好？</p><p><span>2</span>你認為模型可能用了哪些線索：手指形狀、手的角度，還是背景？</p><p><span>3</span>如果要讓它更穩定，你會增加哪一種訓練照片？</p></div><p>請用筆記或紙張記錄答案。網站不儲存你的實驗結果。</p><div class="explain-box"><strong>可以試的下一步</strong><p>在兩種背景下各補拍剪刀、石頭、布的範例，重新訓練，再用沒拍過的角度測試。結果有改善嗎？</p></div></section>
+      <details class="classroom-panel" id="classroom"><summary><span><small>FOR CLASS / 課堂活動</small><strong>各組交換模型的測試情境</strong></span><span class="details-icon" aria-hidden="true">＋</span></summary><div class="classroom-body"><p>每組先用剪刀、石頭、布的手勢照片訓練模型，再由另一組提供一個新的背景或拍攝角度。</p><ol><li>先預測模型在哪個情境可能判錯，說明理由。</li><li>實際測試，記錄與預測不同的地方。</li><li>各組提出一項資料改進方案，重新訓練後比較。</li></ol><p class="teacher-note">建議時間：20–25 分鐘。可用紙本表格記錄「情境、預測、實際結果、可能原因」。</p></div></details>
+      <nav class="lesson-next" aria-label="下一個單元"><span>下一步 / 比較其他輸入方式</span><a href="project-types.html">三種專案 <span aria-hidden="true">↗</span></a></nav>
+    </article>
+  </main>
+  <footer class="site-footer"><div class="wrap footer-inner"><span>AI 實驗手冊 / Teachable Machine 入門</span><span>從觀察開始，練習對 AI 提出好問題。</span></div></footer>
+</body>
+</html>

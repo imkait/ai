@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="對整張圖片給出一個類別與分數，不標示物件在畫面中的位置。"><title>影像分類範例｜YOLO LAB</title><link rel="stylesheet" href="assets/css/site.css"><script defer src="assets/js/site.js"></script></head><body>
+<a class="skip-link" href="#main">跳到主要內容</a><header class="site-header"><div class="header-inner"><a class="brand" href="index.html" aria-label="YOLO LAB 首頁"><img class="school-logo" src="https://www.nths.kh.edu.tw/images/nths_s.png" alt="楠梓高中校徽"><span>YOLO LAB<small>VISION FIELD NOTES</small></span></a><button class="menu-toggle" type="button" aria-label="開啟選單" aria-expanded="false" aria-controls="main-nav"><span></span></button><nav class="nav" id="main-nav" aria-label="主要導覽"><a href="index.html">首頁</a><a href="knowledge.html">基礎知識</a><a href="setup.html">環境準備</a><a href="predict.html">圖片偵測</a><a href="results.html">讀懂結果</a><a href="practice.html">練習任務</a><a href="demos.html" aria-current="page">範例庫</a><a href="parameters.html">參數與語法</a><a href="faq.html">常見問題</a></nav></div></header>
+<main id="main"><div class="wrap page-hero"><div class="breadcrumb"><a href="index.html">首頁</a> / <a href="demos.html">範例庫</a> / 影像分類</div><span class="eyebrow">YOLO26 / CLASSIFICATION</span><h1>影像分類<br><span class="accent">動手看結果。</span></h1><p class="lead">對整張圖片給出一個類別與分數，不標示物件在畫面中的位置。</p></div><div class="wrap demo-layout"><aside class="toc" aria-label="本頁目錄"><span class="toc-label">本頁內容</span><a href="#media">對應素材</a><a href="#code-1">金魚圖片分類</a><a href="#code-2">攝影機即時分類</a><a href="#tips">學習提示</a></aside><article class="lesson-content"><section class="section-tight" id="media"><span class="eyebrow">SOURCE MEDIA</span><h2>對應素材</h2><div class="demo-media-grid"><figure class="demo-media"><img src="yolo-demo/demo04.jpg" alt="金魚" loading="lazy"><figcaption><span><b>金魚</b><small>demo04.jpg · 0.0 MB</small></span><a class="download-link" href="yolo-demo/demo04.jpg" download="demo04.jpg">下載素材 <span aria-hidden="true">↓</span></a></figcaption></figure></div></section><section class="demo-script" id="code-1"><div class="demo-script-head"><div><span class="eyebrow">圖片 / 01</span><h2>金魚圖片分類</h2><p>對 demo04.jpg 輸出最可能的 ImageNet 類別與信心分數。</p></div><div class="demo-script-action"><a class="download-link" href="yolo-demo/cls_img.py" download="cls_img.py">下載 .py <span aria-hidden="true">↓</span></a></div></div><div class="demo-require">搭配：<strong>demo04.jpg</strong> · 在檔案所在資料夾執行 <code>uv run python cls_img.py</code></div><div class="code-block"><div class="code-head"><span>PYTHON / cls_img.py</span><button class="copy-button" type="button">複製程式碼</button></div><pre><code>&quot;&quot;&quot;YOLO26：將整張圖片分類。&quot;&quot;&quot;
+import cv2
+from ultralytics import YOLO
+
+# 先切換到程式與圖片所在資料夾；分類模型判斷整張圖的類別。
+model = YOLO(&quot;yolo26n-cls.pt&quot;)
+result = model.predict(&quot;demo04.jpg&quot;, imgsz=224, verbose=False)[0]
+
+# 有分類分數時，top1 是最高分的類別編號。
+if result.probs is not None:
+    class_id = result.probs.top1
+    print(&quot;預測類別：&quot;, result.names[class_id])
+    print(&quot;信心分數：&quot;, f&quot;{float(result.probs.top1conf):.2f}&quot;)
+
+# 在視窗顯示分類結果，按任意鍵關閉。
+cv2.imshow(&quot;YOLO26 Classify&quot;, result.plot())
+cv2.waitKey(0)
+cv2.destroyAllWindows()</code></pre></div></section><section class="demo-script" id="code-2"><div class="demo-script-head"><div><span class="eyebrow">攝影機 / 02</span><h2>攝影機即時分類</h2><p>對每幀畫面分類並顯示最高分的類別。</p></div><div class="demo-script-action"><a class="download-link" href="yolo-demo/cls_cam.py" download="cls_cam.py">下載 .py <span aria-hidden="true">↓</span></a></div></div><div class="demo-require">搭配：<strong>攝影機</strong> · 在檔案所在資料夾執行 <code>uv run python cls_cam.py</code></div><div class="code-block"><div class="code-head"><span>PYTHON / cls_cam.py</span><button class="copy-button" type="button">複製程式碼</button></div><pre><code>&quot;&quot;&quot;YOLO26：即時攝影機影像分類；按 q 結束。&quot;&quot;&quot;
+import cv2
+from ultralytics import YOLO
+
+# 以攝影機畫面作為輸入，對每個影格分類。
+model = YOLO(&quot;yolo26n-cls.pt&quot;)
+cap = cv2.VideoCapture(0)
+if not cap.isOpened():
+    raise RuntimeError(&quot;無法開啟攝影機&quot;)
+
+try:
+    while True:
+        ok, frame = cap.read()
+        if not ok:
+            break
+        frame = cv2.flip(frame, 1)
+        result = model.predict(frame, imgsz=224, verbose=False)[0]
+        # top1 是目前畫面最高分的類別編號。
+        if result.probs is not None:
+            print(result.names[result.probs.top1])
+        cv2.imshow(&quot;YOLO26 Classify&quot;, result.plot())
+        if cv2.waitKey(1) &amp; 0xFF == ord(&quot;q&quot;):
+            break
+finally:
+    # 即使中途出錯，也要釋放攝影機。
+    cap.release()
+    cv2.destroyAllWindows()</code></pre></div></section><section class="section-tight"><h2>讀懂攝影機與影片流程</h2><p>一張影格就是一張圖片。cap.read() 同時回傳是否成功與影像；讀不到就用 break 離開。waitKey 處理視窗事件與按鍵，結束時 release 釋放來源，destroyAllWindows 關閉視窗。</p><p><a href="parameters.html#video">逐行理解影片語法 →</a> · <a href="faq.html#camera">排查鏡頭與視窗問題 →</a></p></section><section id="tips" class="section-tight"><div class="callout callout-blue"><h3>看完程式後，想一想</h3><p>分類看整張圖；偵測則會在圖上指出每個物件的位置。</p></div><p class="small">模型：<code class="inline-code">yolo26n-cls.pt</code>。本頁程式依照 <a href="https://docs.ultralytics.com/tasks/classify/" target="_blank" rel="noopener noreferrer">Ultralytics 官方文件 ↗</a> 更新。首次執行會下載 YOLO26 權重，請先完成 <a href="setup.html">uv 環境準備</a>，並執行 <code class="inline-code">uv add opencv-python numpy</code> 以使用 OpenCV 範例。</p><div class="page-next"><span>YOLO26 / CLASSIFICATION</span><a href="demos.html">返回範例庫 →</a></div></section></article></div></main>
+<footer class="footer"><div class="wrap"><div class="footer-inner"><div><a class="brand" href="index.html"><span class="brand-mark">Y</span><span>YOLO LAB<small>VISION FIELD NOTES</small></span></a><p>給高中生的 YOLO × Python 教材。範例與媒體可在本站下載，模型介面依 Ultralytics 官方文件整理。</p></div><nav class="footer-nav" aria-label="頁尾導覽"><a href="knowledge.html">基礎知識</a><a href="setup.html">環境準備</a><a href="practice.html">練習任務</a><a href="demos.html">YOLO26 範例庫</a><a href="parameters.html">參數與語法</a><a href="faq.html">常見問題</a><a href="https://docs.ultralytics.com/" target="_blank" rel="noopener noreferrer">官方文件 ↗</a></nav></div><div class="footer-bottom"><span>YOLO LAB / LEARN BY OBSERVING</span><span>本站不收集練習資料</span></div></div></footer>
+</body></html>

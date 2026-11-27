@@ -1,0 +1,213 @@
+:root {
+  color-scheme: dark;
+  --ink: #f4f7fa;
+  --muted: #a4b8ca;
+  --signal: #6af2f1;
+  --rail: clamp(20px, 2.7vw, 52px);
+  font-family: "Source Sans 3", "Microsoft JhengHei", "PingFang TC", sans-serif;
+  color: var(--ink);
+  background: #050e1a;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button { font: inherit; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--signal); outline-offset: 4px; }
+
+.station-layout {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: clamp(335px, 31vw, 500px) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  isolation: isolate;
+  background: radial-gradient(ellipse at 2% 45%, #102437 0, #091726 28%, #050e1a 61%);
+}
+
+.masthead {
+  grid-column: 1;
+  grid-row: 1;
+  padding: clamp(32px, 7vh, 82px) 0 0 var(--rail);
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 1vw, 20px);
+}
+.school-logo { display: block; width: clamp(57px, 5.1vw, 96px); height: auto; }
+.masthead h1 {
+  display: grid;
+  gap: .32rem;
+  margin: 0;
+  padding-left: clamp(11px, 1vw, 20px);
+  border-left: 1px solid #526476;
+}
+.school-name {
+  font-size: clamp(.95rem, 1.2vw, 1.38rem);
+  font-weight: 600;
+  letter-spacing: .13em;
+  color: #c8d6df;
+}
+.site-name {
+  font: 700 clamp(1.65rem, 2.45vw, 2.95rem)/1.18 "PMingLiU", "Songti TC", serif;
+  letter-spacing: .04em;
+}
+
+.course-panel {
+  grid-row: 2;
+  grid-column: 1;
+  align-self: center;
+  padding: clamp(32px, 6vh, 68px) clamp(18px, 2.4vw, 46px) clamp(26px, 5vh, 60px) var(--rail);
+}
+.course-panel h2 {
+  margin: 0 0 clamp(18px, 2.7vh, 32px);
+  font: 700 clamp(1.65rem, 2.25vw, 2.6rem)/1.2 "PMingLiU", "Songti TC", serif;
+  letter-spacing: .11em;
+}
+.course-panel h2::before {
+  content: "";
+  display: block;
+  width: 38px;
+  height: 3px;
+  margin-bottom: 15px;
+  background: var(--signal);
+}
+.courses { display: grid; gap: clamp(8px, 1.25vh, 14px); }
+.course {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 1.15vw, 22px);
+  padding: 12px clamp(12px, 1.2vw, 20px);
+  min-height: clamp(56px, 8.4vh, 84px);
+  border: 1px solid #496072;
+  border-radius: 6px;
+  text-decoration: none;
+  background: linear-gradient(100deg, #102438bd, #091725b3);
+  transition: border-color .18s, background-color .18s, box-shadow .18s;
+}
+.course-number {
+  flex: none;
+  padding-right: clamp(11px, 1vw, 18px);
+  border-right: 1px solid #52687b;
+  color: #b9cddb;
+  font: 500 clamp(1.02rem, 1.4vw, 1.55rem)/1.3 Consolas, monospace;
+  letter-spacing: .03em;
+}
+.course-name {
+  font-size: clamp(1.02rem, 1.36vw, 1.55rem);
+  font-weight: 600;
+  line-height: 1.42;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.course-name b { font-family: "Segoe UI", Arial, sans-serif; margin-right: .22em; font-weight: 650; }
+.course:hover, .course:focus-visible, .course.active {
+  border-color: var(--signal);
+  background: linear-gradient(105deg, #123841, #0a1e30);
+  box-shadow: inset 3px 0 0 #54f1ec, 0 0 19px #1be8e316;
+}
+.course:is(:hover, :focus-visible, .active) .course-number { color: var(--signal); }
+.expansion {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+  margin: clamp(20px, 3vh, 35px) 0 0;
+  font-size: .875rem;
+  letter-spacing: .12em;
+}
+.expansion::before { content: ""; width: 22px; border-top: 1px solid #597181; }
+
+.stage {
+  min-width: 0;
+  position: relative;
+  grid-column: 2;
+  grid-row: 1 / 3;
+  overflow: hidden;
+  isolation: isolate;
+  background: #060e1c url("orbit.jpg") center/cover no-repeat;
+}
+.stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, #081422 0, transparent 12%);
+}
+.stage.fallback {
+  background-image: url("楠梓高中-AI學習太空站-概念圖.png");
+  background-position: right center;
+  background-size: auto max(100%, 62vw);
+}
+#space, #markers { position: absolute; inset: 0; width: 100%; height: 100%; }
+#space { display: block; touch-action: pan-y; }
+#markers { pointer-events: none; }
+.marker {
+  position: absolute;
+  translate: -50% -50%;
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  min-width: 36px;
+  min-height: 30px;
+  padding: 3px 7px;
+  border: 1px solid #a3c3d3a8;
+  border-radius: 3px;
+  color: #effcff;
+  background: #07131de8;
+  font: 600 .875rem/1 Consolas, monospace;
+  text-decoration: none;
+}
+.marker:is(:hover, :focus-visible, .active) { color: #041923; background: #7af5f0; border-color: #a1ffff; }
+.stage-controls {
+  display: none;
+  position: absolute;
+  right: var(--rail);
+  bottom: clamp(16px, 3.3vh, 40px);
+  gap: 4px;
+  background: #071421dd;
+  border: 1px solid #748b9d88;
+  border-radius: 6px;
+  padding: 3px;
+}
+.stage.ready .stage-controls { display: flex; }
+.stage-controls button {
+  color: #d7e6ed;
+  background: transparent;
+  border: 0;
+  border-radius: 3px;
+  padding: 9px 12px;
+  font-size: .875rem;
+  cursor: pointer;
+}
+.stage-controls button:hover { color: white; background: #234050; }
+
+@media (max-width: 760px) {
+  .station-layout {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+  }
+  .masthead { padding: 16px var(--rail); gap: 12px; }
+  .school-logo { width: 52px; }
+  .masthead h1 { gap: 3px; }
+  .school-name { font-size: .88rem; }
+  .site-name { font-size: 1.6rem; }
+  .stage { width: 100%; height: clamp(242px, 67vw, 405px); }
+  .stage::before { background: linear-gradient(0deg, #091726, transparent 16%); }
+  .stage.fallback { background-size: 158% auto; }
+  .course-panel { width: 100%; align-self: stretch; padding: 21px var(--rail) 26px; }
+  .course-panel h2 { font-size: 1.55rem; margin-bottom: 14px; }
+  .course-panel h2::before { display: none; }
+  .courses { gap: 8px; }
+  .course { min-height: 52px; padding: 10px 13px; }
+  .course-name { font-size: 1.02rem; }
+  .expansion { margin-top: 18px; }
+  .stage-controls { right: var(--rail); bottom: 8px; }
+  .stage-controls button { padding: 5px 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .course { transition: none; }
+}

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#050e1a">
+  <meta name="description" content="從楠梓高中的 AI 學習太空站進入四個課程艙，探索人工智慧、影像辨識、電腦視覺與物件偵測。">
+  <title>高雄市立楠梓高中 AI學習太空站</title>
+  <link rel="icon" href="nths.png" type="image/png">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="vendor/three.min.js"></script>
+  <script defer src="station-model.js"></script>
+  <script defer src="station.js"></script>
+</head>
+<body>
+  <main class="station-layout">
+    <header class="masthead">
+      <img class="school-logo" src="nths.png" width="1453" height="1187" alt="楠梓高中校徽">
+      <h1><span class="school-name">高雄市立楠梓高中</span><span class="site-name">AI學習太空站</span></h1>
+    </header>
+
+    <section class="stage" id="stage" aria-label="互動太空站全景">
+      <canvas id="space" aria-hidden="true"></canvas>
+      <div id="markers"></div>
+      <div class="stage-controls" role="group" aria-label="太空站視角控制">
+        <button type="button" id="motion">暫停動態</button>
+        <button type="button" id="reset">重設視角</button>
+      </div>
+    </section>
+
+    <section class="course-panel" aria-labelledby="course-heading">
+      <h2 id="course-heading">選擇課程艙</h2>
+      <nav class="courses" aria-labelledby="course-heading">
+        <a class="course" data-index="0" href="https://imkait.github.io/ML/">
+          <span class="course-number" aria-hidden="true">01</span>
+          <span class="course-name"><b lang="en">AI</b>人工智慧概論</span>
+        </a>
+        <a class="course" data-index="1" href="./TeachableMachine/index.html">
+          <span class="course-number" aria-hidden="true">02</span>
+          <span class="course-name"><b lang="en">TeachableMachine</b><wbr>影像辨識初心者</span>
+        </a>
+        <a class="course" data-index="2" href="./OpenCV/index.html">
+          <span class="course-number" aria-hidden="true">03</span>
+          <span class="course-name"><b lang="en">OpenCV</b>電腦視覺</span>
+        </a>
+        <a class="course" data-index="3" href="./Yolo/index.html">
+          <span class="course-number" aria-hidden="true">04</span>
+          <span class="course-name"><b lang="en">Yolo</b>物件偵測</span>
+        </a>
+      </nav>
+      <p class="expansion">後續課程陸續增設</p>
+    </section>
+  </main>
+</body>
+</html>

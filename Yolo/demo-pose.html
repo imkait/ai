@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="定位人體的鼻子、肩膀、手腕與膝蓋等關鍵點，觀察動作與位置。"><title>姿態估計範例｜YOLO LAB</title><link rel="stylesheet" href="assets/css/site.css"><script defer src="assets/js/site.js"></script></head><body>
+<a class="skip-link" href="#main">跳到主要內容</a><header class="site-header"><div class="header-inner"><a class="brand" href="index.html" aria-label="YOLO LAB 首頁"><img class="school-logo" src="https://www.nths.kh.edu.tw/images/nths_s.png" alt="楠梓高中校徽"><span>YOLO LAB<small>VISION FIELD NOTES</small></span></a><button class="menu-toggle" type="button" aria-label="開啟選單" aria-expanded="false" aria-controls="main-nav"><span></span></button><nav class="nav" id="main-nav" aria-label="主要導覽"><a href="index.html">首頁</a><a href="knowledge.html">基礎知識</a><a href="setup.html">環境準備</a><a href="predict.html">圖片偵測</a><a href="results.html">讀懂結果</a><a href="practice.html">練習任務</a><a href="demos.html" aria-current="page">範例庫</a><a href="parameters.html">參數與語法</a><a href="faq.html">常見問題</a></nav></div></header>
+<main id="main"><div class="wrap page-hero"><div class="breadcrumb"><a href="index.html">首頁</a> / <a href="demos.html">範例庫</a> / 姿態估計</div><span class="eyebrow">YOLO26 / POSE ESTIMATION</span><h1>姿態估計<br><span class="accent">動手看結果。</span></h1><p class="lead">定位人體的鼻子、肩膀、手腕與膝蓋等關鍵點，觀察動作與位置。</p></div><div class="wrap demo-layout"><aside class="toc" aria-label="本頁目錄"><span class="toc-label">本頁內容</span><a href="#media">對應素材</a><a href="#code-1">圖片中的鼻子座標</a><a href="#code-2">攝影機人體骨架</a><a href="#code-3">雙手腕距離</a><a href="#tips">學習提示</a></aside><article class="lesson-content"><section class="section-tight" id="media"><span class="eyebrow">SOURCE MEDIA</span><h2>對應素材</h2><div class="demo-media-grid"><figure class="demo-media"><img src="yolo-demo/demo05_pose.jpg" alt="人物姿態插畫" loading="lazy"><figcaption><span><b>人物姿態插畫</b><small>demo05_pose.jpg · 0.2 MB</small></span><a class="download-link" href="yolo-demo/demo05_pose.jpg" download="demo05_pose.jpg">下載素材 <span aria-hidden="true">↓</span></a></figcaption></figure></div></section><section class="demo-script" id="code-1"><div class="demo-script-head"><div><span class="eyebrow">圖片 / 01</span><h2>圖片中的鼻子座標</h2><p>讀取 demo05_pose.jpg，列出每個人的鼻子座標。</p></div><div class="demo-script-action"><a class="download-link" href="yolo-demo/pose_img.py" download="pose_img.py">下載 .py <span aria-hidden="true">↓</span></a></div></div><div class="demo-require">搭配：<strong>demo05_pose.jpg</strong> · 在檔案所在資料夾執行 <code>uv run python pose_img.py</code></div><div class="code-block"><div class="code-head"><span>PYTHON / pose_img.py</span><button class="copy-button" type="button">複製程式碼</button></div><pre><code>&quot;&quot;&quot;YOLO26：找出圖片中的人體關鍵點。&quot;&quot;&quot;
+import cv2
+from ultralytics import YOLO
+
+# 先切換到程式與圖片所在資料夾；姿態模型會找人體關鍵點。
+model = YOLO(&quot;yolo26n-pose.pt&quot;)
+result = model.predict(&quot;demo05_pose.jpg&quot;, verbose=False)[0]
+
+# 先確認有偵測到人，才讀取關鍵點。
+if result.keypoints is not None and len(result.keypoints) &gt; 0:
+    for person_index, points in enumerate(result.keypoints.xy, start=1):
+        nose_x, nose_y = points[0].tolist()  # COCO 關鍵點 0：鼻子
+        print(f&quot;人物 {person_index} 的鼻子座標：({nose_x:.0f}, {nose_y:.0f})&quot;)
+else:
+    print(&quot;沒有找到人體關鍵點&quot;)
+
+# plot() 將關鍵點與骨架畫在原圖上。
+cv2.imshow(&quot;YOLO26 Pose&quot;, result.plot())
+cv2.waitKey(0)
+cv2.destroyAllWindows()</code></pre></div></section><section class="demo-script" id="code-2"><div class="demo-script-head"><div><span class="eyebrow">攝影機 / 02</span><h2>攝影機人體骨架</h2><p>即時顯示人體關鍵點與骨架，印出偵測人數。</p></div><div class="demo-script-action"><a class="download-link" href="yolo-demo/pose_cam.py" download="pose_cam.py">下載 .py <span aria-hidden="true">↓</span></a></div></div><div class="demo-require">搭配：<strong>攝影機</strong> · 在檔案所在資料夾執行 <code>uv run python pose_cam.py</code></div><div class="code-block"><div class="code-head"><span>PYTHON / pose_cam.py</span><button class="copy-button" type="button">複製程式碼</button></div><pre><code>&quot;&quot;&quot;YOLO26：即時攝影機人體姿態估計；按 q 結束。&quot;&quot;&quot;
+import cv2
+from ultralytics import YOLO
+
+# 0 是預設攝影機；姿態模型會找出畫面中的人體關鍵點。
+model = YOLO(&quot;yolo26n-pose.pt&quot;)
+cap = cv2.VideoCapture(0)
+if not cap.isOpened():
+    raise RuntimeError(&quot;無法開啟攝影機&quot;)
+
+try:
+    while True:
+        # 每次讀取一個影格，讀不到就停止。
+        ok, frame = cap.read()
+        if not ok:
+            break
+        frame = cv2.flip(frame, 1)
+        result = model.predict(frame, verbose=False)[0]
+        # 無人入鏡時 keypoints 可能是 None。
+        count = 0 if result.keypoints is None else len(result.keypoints)
+        print(&quot;偵測到的人數：&quot;, count)
+        cv2.imshow(&quot;YOLO26 Pose&quot;, result.plot())
+        if cv2.waitKey(1) &amp; 0xFF == ord(&quot;q&quot;):
+            break
+finally:
+    # 用完攝影機一定要釋放，避免其他程式無法使用。
+    cap.release()
+    cv2.destroyAllWindows()</code></pre></div></section><section class="demo-script" id="code-3"><div class="demo-script-head"><div><span class="eyebrow">攝影機 / 03</span><h2>雙手腕距離</h2><p>連接第一個人的左右手腕，顯示兩點之間的像素距離。</p></div><div class="demo-script-action"><a class="download-link" href="yolo-demo/pose_cam_demo.py" download="pose_cam_demo.py">下載 .py <span aria-hidden="true">↓</span></a></div></div><div class="demo-require">搭配：<strong>攝影機</strong> · 在檔案所在資料夾執行 <code>uv run python pose_cam_demo.py</code></div><div class="code-block"><div class="code-head"><span>PYTHON / pose_cam_demo.py</span><button class="copy-button" type="button">複製程式碼</button></div><pre><code>&quot;&quot;&quot;YOLO26：以雙手腕關鍵點計算距離；按 q 結束。&quot;&quot;&quot;
+import cv2
+from ultralytics import YOLO
+
+# 讀取攝影機，找出第一個人的左右手腕。
+model = YOLO(&quot;yolo26n-pose.pt&quot;)
+cap = cv2.VideoCapture(0)
+if not cap.isOpened():
+    raise RuntimeError(&quot;無法開啟攝影機&quot;)
+
+try:
+    while True:
+        ok, frame = cap.read()
+        if not ok:
+            break
+        frame = cv2.flip(frame, 1)
+        result = model.predict(frame, verbose=False)[0]
+        # 先拿到原畫面，稍後自行畫手腕連線與距離。
+        image = result.plot(kpt_line=False, kpt_radius=0, boxes=False)
+        points = result.keypoints
+
+        # COCO 姿態關鍵點：9 是左手腕、10 是右手腕。
+        if points is not None and len(points) &gt; 0:
+            left = points.xy[0][9].tolist()
+            right = points.xy[0][10].tolist()
+            # 缺少任一手腕座標時不計算距離。
+            if all(value &gt; 0 for value in left + right):
+                x1, y1 = map(int, left)
+                x2, y2 = map(int, right)
+                # 用兩點距離公式計算像素距離。
+                distance = int(((x1 - x2) ** 2 + (y1 - y2) ** 2) ** 0.5)
+                cv2.line(image, (x1, y1), (x2, y2), (0, 0, 255), 3)
+                cv2.putText(image, f&quot;{distance} px&quot;, (20, 40),
+                            cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 0, 255), 2)
+
+        cv2.imshow(&quot;YOLO26 Wrist Distance&quot;, image)
+        if cv2.waitKey(1) &amp; 0xFF == ord(&quot;q&quot;):
+            break
+finally:
+    # 程式結束時釋放攝影機並關閉視窗。
+    cap.release()
+    cv2.destroyAllWindows()</code></pre></div></section><section class="section-tight"><h2>讀懂攝影機與影片流程</h2><p>一張影格就是一張圖片。cap.read() 同時回傳是否成功與影像；讀不到就用 break 離開。waitKey 處理視窗事件與按鍵，結束時 release 釋放來源，destroyAllWindows 關閉視窗。</p><p><a href="parameters.html#video">逐行理解影片語法 →</a> · <a href="faq.html#camera">排查鏡頭與視窗問題 →</a></p></section><section id="tips" class="section-tight"><div class="callout callout-blue"><h3>看完程式後，想一想</h3><p>COCO 人體姿態的左、右手腕索引分別是 9 和 10；找不到人時先檢查 keypoints。</p></div><p class="small">模型：<code class="inline-code">yolo26n-pose.pt</code>。本頁程式依照 <a href="https://docs.ultralytics.com/tasks/pose/" target="_blank" rel="noopener noreferrer">Ultralytics 官方文件 ↗</a> 更新。首次執行會下載 YOLO26 權重，請先完成 <a href="setup.html">uv 環境準備</a>，並執行 <code class="inline-code">uv add opencv-python numpy</code> 以使用 OpenCV 範例。</p><div class="page-next"><span>YOLO26 / POSE ESTIMATION</span><a href="demos.html">返回範例庫 →</a></div></section></article></div></main>
+<footer class="footer"><div class="wrap"><div class="footer-inner"><div><a class="brand" href="index.html"><span class="brand-mark">Y</span><span>YOLO LAB<small>VISION FIELD NOTES</small></span></a><p>給高中生的 YOLO × Python 教材。範例與媒體可在本站下載，模型介面依 Ultralytics 官方文件整理。</p></div><nav class="footer-nav" aria-label="頁尾導覽"><a href="knowledge.html">基礎知識</a><a href="setup.html">環境準備</a><a href="practice.html">練習任務</a><a href="demos.html">YOLO26 範例庫</a><a href="parameters.html">參數與語法</a><a href="faq.html">常見問題</a><a href="https://docs.ultralytics.com/" target="_blank" rel="noopener noreferrer">官方文件 ↗</a></nav></div><div class="footer-bottom"><span>YOLO LAB / LEARN BY OBSERVING</span><span>本站不收集練習資料</span></div></div></footer>
+</body></html>

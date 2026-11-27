@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="除了知道物件在哪裡，還能描出每個物件的像素輪廓。"><title>實例分割範例｜YOLO LAB</title><link rel="stylesheet" href="assets/css/site.css"><script defer src="assets/js/site.js"></script></head><body>
+<a class="skip-link" href="#main">跳到主要內容</a><header class="site-header"><div class="header-inner"><a class="brand" href="index.html" aria-label="YOLO LAB 首頁"><img class="school-logo" src="https://www.nths.kh.edu.tw/images/nths_s.png" alt="楠梓高中校徽"><span>YOLO LAB<small>VISION FIELD NOTES</small></span></a><button class="menu-toggle" type="button" aria-label="開啟選單" aria-expanded="false" aria-controls="main-nav"><span></span></button><nav class="nav" id="main-nav" aria-label="主要導覽"><a href="index.html">首頁</a><a href="knowledge.html">基礎知識</a><a href="setup.html">環境準備</a><a href="predict.html">圖片偵測</a><a href="results.html">讀懂結果</a><a href="practice.html">練習任務</a><a href="demos.html" aria-current="page">範例庫</a><a href="parameters.html">參數與語法</a><a href="faq.html">常見問題</a></nav></div></header>
+<main id="main"><div class="wrap page-hero"><div class="breadcrumb"><a href="index.html">首頁</a> / <a href="demos.html">範例庫</a> / 實例分割</div><span class="eyebrow">YOLO26 / SEGMENTATION</span><h1>實例分割<br><span class="accent">動手看結果。</span></h1><p class="lead">除了知道物件在哪裡，還能描出每個物件的像素輪廓。</p></div><div class="wrap demo-layout"><aside class="toc" aria-label="本頁目錄"><span class="toc-label">本頁內容</span><a href="#media">對應素材</a><a href="#code-1">貓與狗的輪廓</a><a href="#code-2">影片中的分割</a><a href="#tips">學習提示</a></aside><article class="lesson-content"><section class="section-tight" id="media"><span class="eyebrow">SOURCE MEDIA</span><h2>對應素材</h2><div class="demo-media-grid"><figure class="demo-media"><img src="yolo-demo/demo02.jpg" alt="貓與狗" loading="lazy"><figcaption><span><b>貓與狗</b><small>demo02.jpg · 0.1 MB</small></span><a class="download-link" href="yolo-demo/demo02.jpg" download="demo02.jpg">下載素材 <span aria-hidden="true">↓</span></a></figcaption></figure><figure class="demo-media"><video controls preload="metadata" aria-label="分割／OBB 練習影片"><source src="yolo-demo/video06.mp4" type="video/mp4">你的瀏覽器不支援影片播放，請使用下載連結。</video><figcaption><span><b>分割／OBB 練習影片</b><small>video06.mp4 · 17.2 MB</small></span><a class="download-link" href="yolo-demo/video06.mp4" download="video06.mp4">下載素材 <span aria-hidden="true">↓</span></a></figcaption></figure></div></section><section class="demo-script" id="code-1"><div class="demo-script-head"><div><span class="eyebrow">圖片 / 01</span><h2>貓與狗的輪廓</h2><p>對 demo02.jpg 執行分割，讀取遮罩數量與類別。</p></div><div class="demo-script-action"><a class="download-link" href="yolo-demo/seg_img.py" download="seg_img.py">下載 .py <span aria-hidden="true">↓</span></a></div></div><div class="demo-require">搭配：<strong>demo02.jpg</strong> · 在檔案所在資料夾執行 <code>uv run python seg_img.py</code></div><div class="code-block"><div class="code-head"><span>PYTHON / seg_img.py</span><button class="copy-button" type="button">複製程式碼</button></div><pre><code>&quot;&quot;&quot;YOLO26：對單張圖片做實例分割。&quot;&quot;&quot;
+import cv2
+from ultralytics import YOLO
+
+# 先切換到程式與圖片所在資料夾；分割模型會畫出物件輪廓。
+model = YOLO(&quot;yolo26n-seg.pt&quot;)
+result = model.predict(&quot;demo02.jpg&quot;, verbose=False)[0]
+
+# 沒有分割結果時 masks 可能是 None，先檢查再計數。
+count = 0 if result.masks is None else len(result.masks.data)
+print(f&quot;分割出 {count} 個物件&quot;)
+for box in result.boxes:
+    print(result.names[int(box.cls[0])])
+
+# plot() 把分割輪廓與類別畫在圖片上。
+cv2.imshow(&quot;YOLO26 Segment&quot;, result.plot())
+cv2.waitKey(0)
+cv2.destroyAllWindows()</code></pre></div></section><section class="demo-script" id="code-2"><div class="demo-script-head"><div><span class="eyebrow">影片 / 02</span><h2>影片中的分割</h2><p>逐幀處理 video06.mp4，顯示每一幀的分割結果。</p></div><div class="demo-script-action"><a class="download-link" href="yolo-demo/seg_cam.py" download="seg_cam.py">下載 .py <span aria-hidden="true">↓</span></a></div></div><div class="demo-require">搭配：<strong>video06.mp4</strong> · 在檔案所在資料夾執行 <code>uv run python seg_cam.py</code></div><div class="code-block"><div class="code-head"><span>PYTHON / seg_cam.py</span><button class="copy-button" type="button">複製程式碼</button></div><pre><code>&quot;&quot;&quot;YOLO26：對影片做實例分割；按 q 結束。&quot;&quot;&quot;
+import cv2
+from ultralytics import YOLO
+
+# 先切換到程式與影片所在資料夾，再逐幀處理影片。
+model = YOLO(&quot;yolo26n-seg.pt&quot;)
+cap = cv2.VideoCapture(&quot;video06.mp4&quot;)
+if not cap.isOpened():
+    raise FileNotFoundError(&quot;無法開啟影片：video06.mp4&quot;)
+
+try:
+    while True:
+        # 影片結束時 ok 會是 False，迴圈就停止。
+        ok, frame = cap.read()
+        if not ok:
+            break
+        result = model.predict(frame, verbose=False)[0]
+        # 畫面可能沒有可分割物件，避免直接存取空的 masks。
+        count = 0 if result.masks is None else len(result.masks.data)
+        print(&quot;分割物件數：&quot;, count)
+        cv2.imshow(&quot;YOLO26 Segment&quot;, result.plot())
+        if cv2.waitKey(1) &amp; 0xFF == ord(&quot;q&quot;):
+            break
+finally:
+    # 關閉影片檔與顯示視窗。
+    cap.release()
+    cv2.destroyAllWindows()</code></pre></div></section><section class="section-tight"><h2>讀懂攝影機與影片流程</h2><p>一張影格就是一張圖片。cap.read() 同時回傳是否成功與影像；讀不到就用 break 離開。waitKey 處理視窗事件與按鍵，結束時 release 釋放來源，destroyAllWindows 關閉視窗。</p><p><a href="parameters.html#video">逐行理解影片語法 →</a> · <a href="faq.html#camera">排查鏡頭與視窗問題 →</a></p></section><section id="tips" class="section-tight"><div class="callout callout-blue"><h3>看完程式後，想一想</h3><p>遮罩（mask）對應物件的形狀；當沒有物件時，masks 可能是 None。</p></div><p class="small">模型：<code class="inline-code">yolo26n-seg.pt</code>。本頁程式依照 <a href="https://docs.ultralytics.com/tasks/segment/" target="_blank" rel="noopener noreferrer">Ultralytics 官方文件 ↗</a> 更新。首次執行會下載 YOLO26 權重，請先完成 <a href="setup.html">uv 環境準備</a>，並執行 <code class="inline-code">uv add opencv-python numpy</code> 以使用 OpenCV 範例。</p><div class="page-next"><span>YOLO26 / SEGMENTATION</span><a href="demos.html">返回範例庫 →</a></div></section></article></div></main>
+<footer class="footer"><div class="wrap"><div class="footer-inner"><div><a class="brand" href="index.html"><span class="brand-mark">Y</span><span>YOLO LAB<small>VISION FIELD NOTES</small></span></a><p>給高中生的 YOLO × Python 教材。範例與媒體可在本站下載，模型介面依 Ultralytics 官方文件整理。</p></div><nav class="footer-nav" aria-label="頁尾導覽"><a href="knowledge.html">基礎知識</a><a href="setup.html">環境準備</a><a href="practice.html">練習任務</a><a href="demos.html">YOLO26 範例庫</a><a href="parameters.html">參數與語法</a><a href="faq.html">常見問題</a><a href="https://docs.ultralytics.com/" target="_blank" rel="noopener noreferrer">官方文件 ↗</a></nav></div><div class="footer-bottom"><span>YOLO LAB / LEARN BY OBSERVING</span><span>本站不收集練習資料</span></div></div></footer>
+</body></html>

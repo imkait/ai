@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="9 題分級 YOLO × Python 練習，從圖片偵測到結果判讀與小型研究報告。"><title>練習任務｜YOLO LAB</title><link rel="stylesheet" href="assets/css/site.css"><script defer src="assets/js/site.js"></script></head><body>
+<a class="skip-link" href="#main">跳到主要內容</a><header class="site-header"><div class="header-inner"><a class="brand" href="index.html" aria-label="YOLO LAB 首頁"><img class="school-logo" src="https://www.nths.kh.edu.tw/images/nths_s.png" alt="楠梓高中校徽"><span>YOLO LAB<small>VISION FIELD NOTES</small></span></a><button class="menu-toggle" type="button" aria-label="開啟選單" aria-expanded="false" aria-controls="main-nav"><span></span></button><nav class="nav" id="main-nav" aria-label="主要導覽"><a href="index.html">首頁</a><a href="knowledge.html">基礎知識</a><a href="setup.html">環境準備</a><a href="predict.html">圖片偵測</a><a href="results.html">讀懂結果</a><a href="practice.html" aria-current="page">練習任務</a><a href="demos.html">範例庫</a><a href="parameters.html">參數與語法</a><a href="faq.html">常見問題</a></nav></div></header>
+<main id="main"><div class="wrap page-hero"><div class="breadcrumb"><a href="index.html">首頁</a> / 04 練習任務</div><span class="eyebrow">CHAPTER 04 / TRY & OBSERVE</span><h1>換你來<br><span class="accent">做實驗。</span></h1><p class="lead">從照著執行、改一行程式，到自己比較結果。每題先猜、再做、最後解釋。勾選的完成進度只儲存在這台裝置的瀏覽器中。</p></div>
+<div class="wrap section-tight"><div class="callout callout-blue"><h3>開始前的約定</h3><p>先完成<a href="setup.html">環境準備</a>與<a href="predict.html">第一張圖片偵測</a>。每題可建立 <code class="inline-code">practice.py</code>，在練習專案資料夾執行 <code class="inline-code">uv run python practice.py</code>；需要修改前題的題目請沿用程式。偵測數字會隨模型與圖片改變，所以答案重點是觀察、比較與解釋。請使用有權使用且不含學生個資的圖片。程式中的綠色 <code class="inline-code">#</code> 文字是說明註解，複製時會一併保留。</p></div><div class="exercise-toolbar" role="group" aria-label="依難度篩選題目"><button class="filter-button" type="button" data-filter="all" aria-pressed="true">全部 9 題</button><button class="filter-button" type="button" data-filter="basic" aria-pressed="false">基礎 01–03</button><button class="filter-button" type="button" data-filter="apply" aria-pressed="false">應用 04–07</button><button class="filter-button" type="button" data-filter="challenge" aria-pressed="false">挑戰 08–09</button></div><div class="progress-line"><span data-progress-text>0 / 9 已完成</span><div class="progress-meter" role="progressbar" aria-label="練習完成進度" aria-valuemin="0" aria-valuemax="9" aria-valuenow="0"><span data-progress-fill></span></div><span>進度只存在本機</span></div>
+<div class="exercise-list">
+<details class="exercise-card" data-exercise="1" data-level="basic"><summary><span class="exercise-no">01</span><span class="exercise-title">第一張圖片的物件偵測 <span class="level-tag">基礎</span></span></summary><div class="exercise-body"><p><strong>任務：</strong>執行第一次圖片偵測，並打開輸出的標註圖片。</p><div class="code-block"><div class="code-head"><span>PYTHON / practice.py</span><button class="copy-button" type="button">複製程式碼</button></div><pre><code>from ultralytics import YOLO
+
+model = YOLO("yolo26n.pt")
+results = model.predict("https://ultralytics.com/images/bus.jpg")
+# [0] 取出第一張圖片的結果，畫上方框後存檔。
+results[0].save(filename="practice1.jpg")
+print("已儲存 practice1.jpg")</code></pre></div><p><strong>觀察：</strong>記下兩種被辨認的物件。框與標籤各代表什麼？</p><label class="done-row"><input type="checkbox">我已執行並寫下觀察</label></div></details>
+<details class="exercise-card" data-exercise="3" data-level="basic"><summary><span class="exercise-no">02</span><span class="exercise-title">計算偵測框數 <span class="level-tag">基礎</span></span></summary><div class="exercise-body"><p><strong>任務：</strong>讓程式印出這張圖片總共有幾個偵測框。</p><div class="code-block"><div class="code-head"><span>PYTHON / practice.py</span><button class="copy-button" type="button">複製程式碼</button></div><pre><code>from ultralytics import YOLO
+
+model = YOLO("yolo26n.pt")
+result = model.predict("https://ultralytics.com/images/bus.jpg")[0]
+# boxes 包含圖片中每個被偵測到的物件方框。
+print("偵測框數：", len(result.boxes))</code></pre></div><p><strong>觀察：</strong>數字是否等於標註圖片中的框數？若不等，先檢查是否使用同一張圖片。</p><label class="done-row"><input type="checkbox">我已核對框數</label></div></details>
+<details class="exercise-card" data-exercise="4" data-level="basic"><summary><span class="exercise-no">03</span><span class="exercise-title">列出物件名稱 <span class="level-tag">基礎</span></span></summary><div class="exercise-body"><p><strong>任務：</strong>把每個框的類別編號轉成可讀的名稱。</p><div class="code-block"><div class="code-head"><span>PYTHON / practice.py</span><button class="copy-button" type="button">複製程式碼</button></div><pre><code>from ultralytics import YOLO
+
+model = YOLO("yolo26n.pt")
+result = model.predict("https://ultralytics.com/images/bus.jpg")[0]
+for box in result.boxes:
+    # cls 是類別編號；names 將編號換成物件名稱。
+    class_id = int(box.cls[0])
+    print(result.names[class_id])</code></pre></div><p><strong>觀察：</strong>同一名稱可以出現多次嗎？「框數」和「類別種類數」有何不同？</p><label class="done-row"><input type="checkbox">我已解釋兩種數字的差別</label></div></details>
+<details class="exercise-card" data-exercise="5" data-level="apply"><summary><span class="exercise-no">04</span><span class="exercise-title">信心門檻實驗 <span class="level-tag">應用</span></span></summary><div class="exercise-body"><p><strong>先猜：</strong>門檻提高後，會留下更多還是更少偵測框？</p><div class="code-block"><div class="code-head"><span>PYTHON / practice.py</span><button class="copy-button" type="button">複製程式碼</button></div><pre><code>from ultralytics import YOLO
+
+model = YOLO("yolo26n.pt")
+source = "https://ultralytics.com/images/bus.jpg"
+# 逐一提高最低信心門檻，比較留下的框數。
+for threshold in [0.25, 0.50, 0.75]:
+    result = model.predict(source, conf=threshold)[0]
+    print(threshold, len(result.boxes))</code></pre></div><p><strong>觀察：</strong>結果支持你的預測嗎？高信心是否代表一定正確？</p><label class="done-row"><input type="checkbox">我已記下預測與實際結果</label></div></details>
+<details class="exercise-card" data-exercise="6" data-level="apply"><summary><span class="exercise-no">05</span><span class="exercise-title">只找人 <span class="level-tag">應用</span></span></summary><div class="exercise-body"><p><strong>任務：</strong>使用 <code class="inline-code">classes=[0]</code> 只保留官方預訓練模型中「人」的偵測結果。</p><div class="code-block"><div class="code-head"><span>PYTHON / practice.py</span><button class="copy-button" type="button">複製程式碼</button></div><pre><code>from ultralytics import YOLO
+
+model = YOLO("yolo26n.pt")
+result = model.predict(
+    # COCO 類別 0 是「人」，只保留人的偵測框。
+    "https://ultralytics.com/images/bus.jpg", classes=[0]
+)[0]
+result.save(filename="people_only.jpg")
+print("人物框數：", len(result.boxes))</code></pre></div><p><strong>觀察：</strong>和第 1 題比較，哪些框消失？「被過濾」與「沒被偵測到」差在哪裡？</p><label class="done-row"><input type="checkbox">我已比較過濾前後的圖片</label></div></details>
+<details class="exercise-card" data-exercise="7" data-level="apply"><summary><span class="exercise-no">06</span><span class="exercise-title">名稱與信心分數 <span class="level-tag">應用</span></span></summary><div class="exercise-body"><p><strong>任務：</strong>列出每個偵測框的名稱和信心分數。</p><div class="code-block"><div class="code-head"><span>PYTHON / practice.py</span><button class="copy-button" type="button">複製程式碼</button></div><pre><code>from ultralytics import YOLO
+
+model = YOLO("yolo26n.pt")
+result = model.predict("https://ultralytics.com/images/bus.jpg")[0]
+for box in result.boxes:
+    name = result.names[int(box.cls[0])]
+    # conf 是這個框的信心分數，不代表一定正確。
+    confidence = float(box.conf[0])
+    print(f"{name}: {confidence:.2f}")</code></pre></div><p><strong>觀察：</strong>找出最高與最低的分數，對照圖片判斷是否合理。</p><label class="done-row"><input type="checkbox">我已解釋信心分數的意思</label></div></details>
+<details class="exercise-card" data-exercise="8" data-level="apply"><summary><span class="exercise-no">07</span><span class="exercise-title">讀取框的位置 <span class="level-tag">應用</span></span></summary><div class="exercise-body"><p><strong>任務：</strong>印出每個框左上角與右下角的座標。</p><div class="code-block"><div class="code-head"><span>PYTHON / practice.py</span><button class="copy-button" type="button">複製程式碼</button></div><pre><code>from ultralytics import YOLO
+
+model = YOLO("yolo26n.pt")
+result = model.predict("https://ultralytics.com/images/bus.jpg")[0]
+for box in result.boxes:
+    # xyxy 依序是框的左上角與右下角座標。
+    x1, y1, x2, y2 = box.xyxy[0].tolist()
+    name = result.names[int(box.cls[0])]
+    print(name, round(x1), round(y1), round(x2), round(y2))</code></pre></div><p><strong>觀察：</strong>挑一個框，指出哪組數字是左上角，哪組是右下角。</p><label class="done-row"><input type="checkbox">我已在圖片上找到對應位置</label></div></details>
+<details class="exercise-card" data-exercise="9" data-level="challenge"><summary><span class="exercise-no">08</span><span class="exercise-title">比較兩張圖片 <span class="level-tag">挑戰</span></span></summary><div class="exercise-body"><p><strong>任務：</strong>一次處理兩張官方範例圖片，比較每張圖片的框數。</p><div class="code-block"><div class="code-head"><span>PYTHON / practice.py</span><button class="copy-button" type="button">複製程式碼</button></div><pre><code>from ultralytics import YOLO
+
+model = YOLO("yolo26n.pt")
+# 先準備兩張圖片，再用同一個模型比較結果。
+sources = [
+    "https://ultralytics.com/images/bus.jpg",
+    "https://ultralytics.com/images/zidane.jpg",
+]
+for result in model.predict(sources):
+    print(result.path, len(result.boxes))</code></pre></div><p><strong>觀察：</strong>每張圖片各有哪些主要物件？記錄一個可能的誤判或漏判。</p><label class="done-row"><input type="checkbox">我已完成兩張圖片比較</label></div></details>
+<details class="exercise-card" data-exercise="10" data-level="challenge"><summary><span class="exercise-no">09</span><span class="exercise-title">小型偵測報告 <span class="level-tag">挑戰</span></span></summary><div class="exercise-body"><p><strong>任務：</strong>選一張有使用權、無個資的圖片，分別以 <code class="inline-code">conf=0.25</code> 和 <code class="inline-code">conf=0.50</code> 預測，將兩次結果存成不同檔名。</p><p><strong>交付：</strong>兩張標註圖片與 100–150 字短文。說明偵測到什麼、門檻改變後有何差異、模型哪裡可能出錯。評分看解釋與證據，不看框數多寡。</p><label class="done-row"><input type="checkbox">我已完成報告與圖片</label></div></details>
+</div><div class="section-tight"><div class="callout"><h3>做完後，回頭看第一張圖片</h3><p>現在你能用「位置、類別、信心、可能限制」四個角度說明模型結果嗎？如果能，這次實驗的重點就完成了。</p></div><p class="small">題目依據：<a href="https://docs.ultralytics.com/modes/predict" target="_blank" rel="noopener noreferrer">預測模式 ↗</a>、<a href="https://docs.ultralytics.com/usage/python" target="_blank" rel="noopener noreferrer">Python 指南 ↗</a>。網站只記錄本機勾選狀態，不上傳作答內容。</p></div></div></main>
+<footer class="footer"><div class="wrap"><div class="footer-inner"><div><a class="brand" href="index.html"><span class="brand-mark">Y</span><span>YOLO LAB<small>VISION FIELD NOTES</small></span></a><p>為高中生設計的 YOLO × Python 入門教材。範例依據 Ultralytics 官方文件編寫。</p></div><nav class="footer-nav" aria-label="頁尾導覽"><a href="knowledge.html">基礎知識</a><a href="setup.html">環境準備</a><a href="predict.html">圖片偵測</a><a href="results.html">讀懂結果</a><a href="practice.html">練習任務</a><a href="https://docs.ultralytics.com/" target="_blank" rel="noopener noreferrer">官方文件 ↗</a><a href="demos.html">範例庫</a><a href="parameters.html">參數與語法</a><a href="faq.html">常見問題</a></nav></div><div class="footer-bottom"><span>YOLO LAB / LEARN BY OBSERVING</span><span>本站不收集練習資料</span></div></div></footer>
+</body></html>
+
+
+

@@ -1,0 +1,1097 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="先看最後一行錯誤，再檢查環境、檔案與輸入。一次處理一個問題，保留可重現的操作步驟。">
+  <title>常見問題｜YOLO LAB</title>
+  <link rel="stylesheet" href="assets/css/site.css"><script defer src="assets/js/site.js"></script>
+<script defer src="assets/js/datasets.js"></script></head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<header class="site-header"><div class="header-inner"><a class="brand" href="index.html" aria-label="YOLO LAB 首頁"><img class="school-logo" src="https://www.nths.kh.edu.tw/images/nths_s.png" alt="楠梓高中校徽"><span>YOLO LAB<small>VISION FIELD NOTES</small></span></a><button class="menu-toggle" type="button" aria-label="開啟選單" aria-expanded="false" aria-controls="main-nav"><span></span></button><nav class="nav" id="main-nav" aria-label="主要導覽"><a href="index.html">首頁</a><a href="knowledge.html">基礎知識</a><a href="setup.html">環境準備</a><a href="predict.html">圖片偵測</a><a href="results.html">讀懂結果</a><a href="practice.html">練習任務</a><a href="demos.html">範例庫</a><a href="parameters.html">參數與語法</a><a href="faq.html" aria-current="page">常見問題</a></nav></div></header>
+<main id="main"><div class="wrap page-hero"><div class="breadcrumb"><a href="index.html">首頁</a> / 常見問題</div><span class="eyebrow">YOLO LAB / FIELD GUIDE</span><h1>常見問題</h1><p class="lead">先看最後一行錯誤，再檢查環境、檔案與輸入。一次處理一個問題，保留可重現的操作步驟。</p></div><div class="wrap knowledge-layout"><aside class="toc" aria-label="本頁目錄"><span class="toc-label">本頁內容</span><a href="#files">找不到圖片或影片</a><a href="#environment">找不到 ultralytics 或 cv2</a><a href="#download">第一次執行等很久</a><a href="#empty">程式完成，卻沒有任何框</a><a href="#output">結果存在哪裡？為何沒有視窗？</a><a href="#camera">攝影機打不開、畫面停住或 q 無效</a><a href="#syntax-error">SyntaxError、IndentationError 怎麼辦？</a><a href="#help">需要教師協助時，提供什麼？</a><a href="#datasets">資料集由來與類別對照</a></aside><article class="knowledge-content"><section class="knowledge-section" id="files"><h2>找不到圖片或影片</h2><p>看到 FileNotFoundError、讀圖得到 None，或影片無法開啟時：</p><ol><li>確認已下載素材，檔名與副檔名完全相同；留意 demo01.jpg.jpg。</li><li>程式與素材放在同一資料夾。</li><li><strong>終端機也要切換到該資料夾</strong>，再執行 <code class="inline-code">uv run python detect_img.py</code>。</li></ol><p>程式能找到 .py，不代表目前工作目錄就是 .py 所在的資料夾。</p></section><section class="knowledge-section" id="environment"><h2>找不到 ultralytics 或 cv2</h2><p>若看到 <code class="inline-code">ModuleNotFoundError: No module named 'ultralytics'</code>，先回到有 pyproject.toml 的練習專案。</p><ol><li>依 <a href="setup.html">環境準備</a> 完成 <code class="inline-code">uv add ultralytics</code>。</li><li>OpenCV 範例依範例庫指示加入 <code class="inline-code">uv add opencv-python numpy</code>。</li><li>用 <code class="inline-code">uv run python 檔名.py</code> 執行，避免誤用另一個 Python 環境。</li></ol><p>若顯示找不到 uv 指令，安裝 uv 後先重新開啟終端機。不要將程式檔命名成 ultralytics.py 或 cv2.py，以免遮蔽真正的套件。</p></section><section class="knowledge-section" id="download"><h2>第一次執行等很久</h2><p>套件尚未準備好或模型不存在時，可能正在下載。先看終端機訊息，確認網路與可寫入的資料夾。若看到連線錯誤，保留訊息交給教師確認網路限制；不要反覆重開多個下載程序。已下載模型再次使用時，通常不必重複取得相同權重。</p></section><section class="knowledge-section" id="empty"><h2>程式完成，卻沒有任何框</h2><ol><li>確認使用偵測模型，而非分類模型。</li><li>查 <code class="inline-code">model.names</code>，確定物件是模型學過的類別。</li><li>檢查是否用 classes 排除了目標；試著移除這個篩選。</li><li>比較較低的 conf，但也要觀察新增的誤判。</li><li>檢查模糊、太暗、物件過小或被遮擋等情況。</li></ol><p><strong>零個偵測結果不一定是程式錯誤。</strong>也不能把修改類別名稱當作教模型認識新物件。詳見 <a href="knowledge.html#models">預訓練模型</a>。</p></section><section class="knowledge-section" id="output"><h2>結果存在哪裡？為何沒有視窗？</h2><p><code class="inline-code">result.save(filename="result.jpg")</code> 使用相對檔名時，儲存在終端機目前的工作目錄；再次使用同一檔名會覆蓋。<code class="inline-code">save=True</code> 由 Ultralytics 管理輸出資料夾，查看終端機提示或 <code class="inline-code">results[0].save_dir</code>。</p><p><code class="inline-code">plot()</code> 只回傳畫好的影像，不會自動顯示或存檔。使用 <code class="inline-code">show()</code> 顯示、<code class="inline-code">save()</code> 儲存。沒有圖形介面的環境，先用存檔方式查看。詳見 <a href="results.html#output-tools">輸出操作</a>。</p></section><section class="knowledge-section" id="camera"><h2>攝影機打不開、畫面停住或 q 無效</h2><ol><li>確認系統相機程式能使用鏡頭，再關閉它，避免占用。</li><li>確認攝影機權限與裝置編號；有多個裝置時，0 不一定是想用的那個。</li><li>影片來源要檢查檔名；讀到結尾時 ok=False 屬於正常結束。</li><li>確認迴圈中有 waitKey，並點選影像視窗後再按 q。</li><li>離開時執行 release 與 destroyAllWindows；若視窗無回應，可回終端機按 Ctrl+C 中斷。</li></ol><p>流程解說：<a href="parameters.html#video">影片程式：一次讀一張影格</a>。</p></section><section class="knowledge-section" id="syntax-error"><h2>SyntaxError、IndentationError 怎麼辦？</h2><p>先找錯誤訊息指出的行號，同時看前一行。檢查括號與引號是否成對、for／if 後面有沒有冒號，以及縮排是否一致。程式要使用半形符號，避免把中文引號「」當成字串引號。</p><p>複製本站完整程式區塊，不要把終端機指令貼進 .py。可對照 <a href="parameters.html#syntax">Python 語法速查</a>。</p></section><section class="knowledge-section" id="help"><h2>需要教師協助時，提供什麼？</h2><ul><li>執行哪支程式、使用哪個素材與模型。</li><li>在終端機輸入的完整指令。</li><li>錯誤最後一行與指出的程式行號。</li><li>預期結果、實際結果，以及剛剛修改了什麼。</li></ul><p>分享畫面前遮住姓名、帳號、個人路徑與學生影像；不要將學生個資放進網站或範例。</p><p class="small">參考：<a href="https://docs.ultralytics.com/modes/predict/" target="_blank" rel="noopener noreferrer">Ultralytics 推論說明 ↗</a></p><p class="small">參考：<a href="https://docs.opencv.org/4.x/dd/d43/tutorial_py_video_display.html" target="_blank" rel="noopener noreferrer">OpenCV 影像來源與視窗說明 ↗</a></p></section></article></div><!-- DATASETS:START --><section id="datasets" aria-labelledby="datasets-heading"><div class="wrap"><span class="eyebrow">FAQ / DATASETS</span><h2 id="datasets-heading">COCO、ImageNet 是什麼？<br>類別中文名稱去哪裡查？</h2><p>先了解資料集由來，再用下方搜尋查找編號、中英文名稱，或下載完整清單。</p></div><section class="wrap section-tight dataset-intro" aria-label="資料集簡介"><article class="dataset-origin"><span class="eyebrow">01 / DETECTION</span><h2>COCO 是什麼？</h2><p>COCO 是 <em>Common Objects in Context</em> 的縮寫，意指「情境中的常見物件」。由 Microsoft COCO 研究團隊於 2014 年發表，為了讓模型理解真實場景中的常見物件，蒐集日常生活照片，並標註物件的位置與輪廓。這份清單是常用的 <strong>80 種物件類別</strong>，對應本站 YOLO26 偵測、分割與追蹤範例。</p><p class="small">例如：<code>0 = person = 人</code>。同張照片可同時出現人、腳踏車和汽車，各自有位置。</p><a class="text-link" href="https://cocodataset.org/#home" target="_blank" rel="noopener noreferrer">COCO 官方網站 ↗</a></article><article class="dataset-origin"><span class="eyebrow">02 / CLASSIFICATION</span><h2>ImageNet 是什麼？</h2><p>ImageNet 由普林斯頓大學等研究者於 2009 年提出，以 WordNet 詞義類別組織大量標註圖片，供電腦視覺研究使用。本站列的是其中常用的 <strong>ImageNet-1k／ILSVRC 2012 的 1,000 類</strong>，對應 YOLO26 分類範例；它不是整個 ImageNet 資料庫。</p><p class="small">例如：<code>1 = goldfish = 金魚</code>。分類模型對整張圖片給出類別，通常不畫物件位置。</p><a class="text-link" href="https://www.image-net.org/about.php" target="_blank" rel="noopener noreferrer">ImageNet 官方介紹 ↗</a></article></section>
+<div class="wrap"><div class="callout callout-blue"><h3>先分清楚兩種任務</h3><p><strong>物件偵測</strong>找出畫面中的每個物件與位置；<strong>影像分類</strong>判斷整張圖片最像哪一類。類別編號從 0 開始，不同資料集的相同編號並不代表同一物件。中文是教學參考譯名，程式中的實際名稱以模型輸出及英文清單為準。</p></div></div>
+<section class="wrap section dataset-section" id="class-lists"><div class="section-head"><div><span class="eyebrow">LOOKUP / BILINGUAL LABELS</span><h2>中英文類別<br><span class="highlight">對照清單</span></h2></div><p>選擇資料集後，可輸入編號、英文或中文查找。表格依原始清單排序；CSV 也可下載作為備課參考。</p></div><div class="dataset-controls"><div class="dataset-tabs" role="tablist" aria-label="選擇資料集"><button type="button" role="tab" id="tab-coco" aria-controls="panel-coco" aria-selected="true" data-dataset="coco">COCO <span>80 類</span></button><button type="button" role="tab" id="tab-imagenet" aria-controls="panel-imagenet" aria-selected="false" tabindex="-1" data-dataset="imagenet">ImageNet-1k <span>1000 類</span></button></div><label class="dataset-search">搜尋類別<input id="dataset-query" type="search" placeholder="輸入 1、goldfish 或金魚" autocomplete="off"></label></div>
+<div id="panel-coco" class="dataset-panel" role="tabpanel" aria-labelledby="tab-coco"><div class="dataset-panel-head"><p id="count-coco" aria-live="polite">顯示 80 / 80 類</p><div><a class="download-link" href="assets/data/coco-classes.csv" download>下載中英文 CSV ↓</a><a class="dataset-original" href="yolo-demo/labels_coco.txt" download>原始英文清單 ↓</a></div></div><div class="dataset-table-wrap" tabindex="0" role="region" aria-label="類別清單，可捲動查看"><table class="dataset-table"><caption>COCO 80 類別中英文對照</caption><thead><tr><th scope="col">編號</th><th scope="col">English</th><th scope="col">繁體中文</th></tr></thead><tbody><tr data-search="0 person 人"><td class="dataset-id">0</td><td lang="en">person</td><td>人</td></tr>
+<tr data-search="1 bicycle 腳踏車"><td class="dataset-id">1</td><td lang="en">bicycle</td><td>腳踏車</td></tr>
+<tr data-search="2 car 汽車"><td class="dataset-id">2</td><td lang="en">car</td><td>汽車</td></tr>
+<tr data-search="3 motorcycle 機車"><td class="dataset-id">3</td><td lang="en">motorcycle</td><td>機車</td></tr>
+<tr data-search="4 airplane 飛機"><td class="dataset-id">4</td><td lang="en">airplane</td><td>飛機</td></tr>
+<tr data-search="5 bus 公車"><td class="dataset-id">5</td><td lang="en">bus</td><td>公車</td></tr>
+<tr data-search="6 train 火車"><td class="dataset-id">6</td><td lang="en">train</td><td>火車</td></tr>
+<tr data-search="7 truck 卡車"><td class="dataset-id">7</td><td lang="en">truck</td><td>卡車</td></tr>
+<tr data-search="8 boat 船"><td class="dataset-id">8</td><td lang="en">boat</td><td>船</td></tr>
+<tr data-search="9 traffic light 交通號誌"><td class="dataset-id">9</td><td lang="en">traffic light</td><td>交通號誌</td></tr>
+<tr data-search="10 fire hydrant 消防栓"><td class="dataset-id">10</td><td lang="en">fire hydrant</td><td>消防栓</td></tr>
+<tr data-search="11 stop sign 停車標誌"><td class="dataset-id">11</td><td lang="en">stop sign</td><td>停車標誌</td></tr>
+<tr data-search="12 parking meter 停車收費表"><td class="dataset-id">12</td><td lang="en">parking meter</td><td>停車收費表</td></tr>
+<tr data-search="13 bench 長椅"><td class="dataset-id">13</td><td lang="en">bench</td><td>長椅</td></tr>
+<tr data-search="14 bird 鳥"><td class="dataset-id">14</td><td lang="en">bird</td><td>鳥</td></tr>
+<tr data-search="15 cat 貓"><td class="dataset-id">15</td><td lang="en">cat</td><td>貓</td></tr>
+<tr data-search="16 dog 狗"><td class="dataset-id">16</td><td lang="en">dog</td><td>狗</td></tr>
+<tr data-search="17 horse 馬"><td class="dataset-id">17</td><td lang="en">horse</td><td>馬</td></tr>
+<tr data-search="18 sheep 綿羊"><td class="dataset-id">18</td><td lang="en">sheep</td><td>綿羊</td></tr>
+<tr data-search="19 cow 牛"><td class="dataset-id">19</td><td lang="en">cow</td><td>牛</td></tr>
+<tr data-search="20 elephant 大象"><td class="dataset-id">20</td><td lang="en">elephant</td><td>大象</td></tr>
+<tr data-search="21 bear 熊"><td class="dataset-id">21</td><td lang="en">bear</td><td>熊</td></tr>
+<tr data-search="22 zebra 斑馬"><td class="dataset-id">22</td><td lang="en">zebra</td><td>斑馬</td></tr>
+<tr data-search="23 giraffe 長頸鹿"><td class="dataset-id">23</td><td lang="en">giraffe</td><td>長頸鹿</td></tr>
+<tr data-search="24 backpack 背包"><td class="dataset-id">24</td><td lang="en">backpack</td><td>背包</td></tr>
+<tr data-search="25 umbrella 雨傘"><td class="dataset-id">25</td><td lang="en">umbrella</td><td>雨傘</td></tr>
+<tr data-search="26 handbag 手提包"><td class="dataset-id">26</td><td lang="en">handbag</td><td>手提包</td></tr>
+<tr data-search="27 tie 領帶"><td class="dataset-id">27</td><td lang="en">tie</td><td>領帶</td></tr>
+<tr data-search="28 suitcase 行李箱"><td class="dataset-id">28</td><td lang="en">suitcase</td><td>行李箱</td></tr>
+<tr data-search="29 frisbee 飛盤"><td class="dataset-id">29</td><td lang="en">frisbee</td><td>飛盤</td></tr>
+<tr data-search="30 skis 滑雪板"><td class="dataset-id">30</td><td lang="en">skis</td><td>滑雪板</td></tr>
+<tr data-search="31 snowboard 單板滑雪板"><td class="dataset-id">31</td><td lang="en">snowboard</td><td>單板滑雪板</td></tr>
+<tr data-search="32 sports ball 運動球"><td class="dataset-id">32</td><td lang="en">sports ball</td><td>運動球</td></tr>
+<tr data-search="33 kite 風箏"><td class="dataset-id">33</td><td lang="en">kite</td><td>風箏</td></tr>
+<tr data-search="34 baseball bat 棒球棒"><td class="dataset-id">34</td><td lang="en">baseball bat</td><td>棒球棒</td></tr>
+<tr data-search="35 baseball glove 棒球手套"><td class="dataset-id">35</td><td lang="en">baseball glove</td><td>棒球手套</td></tr>
+<tr data-search="36 skateboard 滑板"><td class="dataset-id">36</td><td lang="en">skateboard</td><td>滑板</td></tr>
+<tr data-search="37 surfboard 衝浪板"><td class="dataset-id">37</td><td lang="en">surfboard</td><td>衝浪板</td></tr>
+<tr data-search="38 tennis racket 網球拍"><td class="dataset-id">38</td><td lang="en">tennis racket</td><td>網球拍</td></tr>
+<tr data-search="39 bottle 瓶子"><td class="dataset-id">39</td><td lang="en">bottle</td><td>瓶子</td></tr>
+<tr data-search="40 wine glass 葡萄酒杯"><td class="dataset-id">40</td><td lang="en">wine glass</td><td>葡萄酒杯</td></tr>
+<tr data-search="41 cup 杯子"><td class="dataset-id">41</td><td lang="en">cup</td><td>杯子</td></tr>
+<tr data-search="42 fork 叉子"><td class="dataset-id">42</td><td lang="en">fork</td><td>叉子</td></tr>
+<tr data-search="43 knife 刀子"><td class="dataset-id">43</td><td lang="en">knife</td><td>刀子</td></tr>
+<tr data-search="44 spoon 湯匙"><td class="dataset-id">44</td><td lang="en">spoon</td><td>湯匙</td></tr>
+<tr data-search="45 bowl 碗"><td class="dataset-id">45</td><td lang="en">bowl</td><td>碗</td></tr>
+<tr data-search="46 banana 香蕉"><td class="dataset-id">46</td><td lang="en">banana</td><td>香蕉</td></tr>
+<tr data-search="47 apple 蘋果"><td class="dataset-id">47</td><td lang="en">apple</td><td>蘋果</td></tr>
+<tr data-search="48 sandwich 三明治"><td class="dataset-id">48</td><td lang="en">sandwich</td><td>三明治</td></tr>
+<tr data-search="49 orange 柳橙"><td class="dataset-id">49</td><td lang="en">orange</td><td>柳橙</td></tr>
+<tr data-search="50 broccoli 花椰菜"><td class="dataset-id">50</td><td lang="en">broccoli</td><td>花椰菜</td></tr>
+<tr data-search="51 carrot 紅蘿蔔"><td class="dataset-id">51</td><td lang="en">carrot</td><td>紅蘿蔔</td></tr>
+<tr data-search="52 hot dog 熱狗"><td class="dataset-id">52</td><td lang="en">hot dog</td><td>熱狗</td></tr>
+<tr data-search="53 pizza 披薩"><td class="dataset-id">53</td><td lang="en">pizza</td><td>披薩</td></tr>
+<tr data-search="54 donut 甜甜圈"><td class="dataset-id">54</td><td lang="en">donut</td><td>甜甜圈</td></tr>
+<tr data-search="55 cake 蛋糕"><td class="dataset-id">55</td><td lang="en">cake</td><td>蛋糕</td></tr>
+<tr data-search="56 chair 椅子"><td class="dataset-id">56</td><td lang="en">chair</td><td>椅子</td></tr>
+<tr data-search="57 couch 沙發"><td class="dataset-id">57</td><td lang="en">couch</td><td>沙發</td></tr>
+<tr data-search="58 potted plant 盆栽"><td class="dataset-id">58</td><td lang="en">potted plant</td><td>盆栽</td></tr>
+<tr data-search="59 bed 床"><td class="dataset-id">59</td><td lang="en">bed</td><td>床</td></tr>
+<tr data-search="60 dining table 餐桌"><td class="dataset-id">60</td><td lang="en">dining table</td><td>餐桌</td></tr>
+<tr data-search="61 toilet 馬桶"><td class="dataset-id">61</td><td lang="en">toilet</td><td>馬桶</td></tr>
+<tr data-search="62 tv 電視"><td class="dataset-id">62</td><td lang="en">tv</td><td>電視</td></tr>
+<tr data-search="63 laptop 筆記型電腦"><td class="dataset-id">63</td><td lang="en">laptop</td><td>筆記型電腦</td></tr>
+<tr data-search="64 mouse 滑鼠"><td class="dataset-id">64</td><td lang="en">mouse</td><td>滑鼠</td></tr>
+<tr data-search="65 remote 遙控器"><td class="dataset-id">65</td><td lang="en">remote</td><td>遙控器</td></tr>
+<tr data-search="66 keyboard 鍵盤"><td class="dataset-id">66</td><td lang="en">keyboard</td><td>鍵盤</td></tr>
+<tr data-search="67 cell phone 手機"><td class="dataset-id">67</td><td lang="en">cell phone</td><td>手機</td></tr>
+<tr data-search="68 microwave 微波爐"><td class="dataset-id">68</td><td lang="en">microwave</td><td>微波爐</td></tr>
+<tr data-search="69 oven 烤箱"><td class="dataset-id">69</td><td lang="en">oven</td><td>烤箱</td></tr>
+<tr data-search="70 toaster 烤麵包機"><td class="dataset-id">70</td><td lang="en">toaster</td><td>烤麵包機</td></tr>
+<tr data-search="71 sink 水槽"><td class="dataset-id">71</td><td lang="en">sink</td><td>水槽</td></tr>
+<tr data-search="72 refrigerator 冰箱"><td class="dataset-id">72</td><td lang="en">refrigerator</td><td>冰箱</td></tr>
+<tr data-search="73 book 書"><td class="dataset-id">73</td><td lang="en">book</td><td>書</td></tr>
+<tr data-search="74 clock 時鐘"><td class="dataset-id">74</td><td lang="en">clock</td><td>時鐘</td></tr>
+<tr data-search="75 vase 花瓶"><td class="dataset-id">75</td><td lang="en">vase</td><td>花瓶</td></tr>
+<tr data-search="76 scissors 剪刀"><td class="dataset-id">76</td><td lang="en">scissors</td><td>剪刀</td></tr>
+<tr data-search="77 teddy bear 泰迪熊"><td class="dataset-id">77</td><td lang="en">teddy bear</td><td>泰迪熊</td></tr>
+<tr data-search="78 hair drier 吹風機"><td class="dataset-id">78</td><td lang="en">hair drier</td><td>吹風機</td></tr>
+<tr data-search="79 toothbrush 牙刷"><td class="dataset-id">79</td><td lang="en">toothbrush</td><td>牙刷</td></tr></tbody></table></div><p class="dataset-empty" hidden>找不到符合的類別。</p></div>
+<div id="panel-imagenet" class="dataset-panel" role="tabpanel" aria-labelledby="tab-imagenet" hidden><div class="dataset-panel-head"><p id="count-imagenet" aria-live="polite">顯示 1000 / 1000 類</p><div><a class="download-link" href="assets/data/imagenet-classes.csv" download>下載中英文 CSV ↓</a><a class="dataset-original" href="yolo-demo/labels_ImageNet.txt" download>原始英文清單 ↓</a></div></div><div class="dataset-table-wrap" tabindex="0" role="region" aria-label="類別清單，可捲動查看"><table class="dataset-table"><caption>ImageNet-1k 1000 類別中英文對照</caption><thead><tr><th scope="col">編號</th><th scope="col">English</th><th scope="col">繁體中文</th></tr></thead><tbody><tr data-search="0 tench 丁鯛"><td class="dataset-id">0</td><td lang="en">tench</td><td>丁鯛</td></tr>
+<tr data-search="1 goldfish 金魚"><td class="dataset-id">1</td><td lang="en">goldfish</td><td>金魚</td></tr>
+<tr data-search="2 great white shark 大白鯊"><td class="dataset-id">2</td><td lang="en">great white shark</td><td>大白鯊</td></tr>
+<tr data-search="3 tiger shark 虎鯊"><td class="dataset-id">3</td><td lang="en">tiger shark</td><td>虎鯊</td></tr>
+<tr data-search="4 hammerhead shark 錘頭鯊"><td class="dataset-id">4</td><td lang="en">hammerhead shark</td><td>錘頭鯊</td></tr>
+<tr data-search="5 electric ray 電鰩"><td class="dataset-id">5</td><td lang="en">electric ray</td><td>電鰩</td></tr>
+<tr data-search="6 stingray 黃貂魚"><td class="dataset-id">6</td><td lang="en">stingray</td><td>黃貂魚</td></tr>
+<tr data-search="7 cock 公雞"><td class="dataset-id">7</td><td lang="en">cock</td><td>公雞</td></tr>
+<tr data-search="8 hen 母雞"><td class="dataset-id">8</td><td lang="en">hen</td><td>母雞</td></tr>
+<tr data-search="9 ostrich 鴕鳥"><td class="dataset-id">9</td><td lang="en">ostrich</td><td>鴕鳥</td></tr>
+<tr data-search="10 brambling 花雞"><td class="dataset-id">10</td><td lang="en">brambling</td><td>花雞</td></tr>
+<tr data-search="11 goldfinch 金翅雀"><td class="dataset-id">11</td><td lang="en">goldfinch</td><td>金翅雀</td></tr>
+<tr data-search="12 house finch 紅麻雀"><td class="dataset-id">12</td><td lang="en">house finch</td><td>紅麻雀</td></tr>
+<tr data-search="13 junco 暗眼燈草鵐"><td class="dataset-id">13</td><td lang="en">junco</td><td>暗眼燈草鵐</td></tr>
+<tr data-search="14 indigo bunting 靛藍彩鵐"><td class="dataset-id">14</td><td lang="en">indigo bunting</td><td>靛藍彩鵐</td></tr>
+<tr data-search="15 american robin 旅鶇"><td class="dataset-id">15</td><td lang="en">American robin</td><td>旅鶇</td></tr>
+<tr data-search="16 bulbul 紅耳鵯"><td class="dataset-id">16</td><td lang="en">bulbul</td><td>紅耳鵯</td></tr>
+<tr data-search="17 jay 冠藍鴉"><td class="dataset-id">17</td><td lang="en">jay</td><td>冠藍鴉</td></tr>
+<tr data-search="18 magpie 喜鵲"><td class="dataset-id">18</td><td lang="en">magpie</td><td>喜鵲</td></tr>
+<tr data-search="19 chickadee 山雀"><td class="dataset-id">19</td><td lang="en">chickadee</td><td>山雀</td></tr>
+<tr data-search="20 american dipper 美洲河烏"><td class="dataset-id">20</td><td lang="en">American dipper</td><td>美洲河烏</td></tr>
+<tr data-search="21 kite 鳶"><td class="dataset-id">21</td><td lang="en">kite</td><td>鳶</td></tr>
+<tr data-search="22 bald eagle 禿頭鷹"><td class="dataset-id">22</td><td lang="en">bald eagle</td><td>禿頭鷹</td></tr>
+<tr data-search="23 vulture 禿鷲"><td class="dataset-id">23</td><td lang="en">vulture</td><td>禿鷲</td></tr>
+<tr data-search="24 great grey owl 大灰貓頭鷹"><td class="dataset-id">24</td><td lang="en">great grey owl</td><td>大灰貓頭鷹</td></tr>
+<tr data-search="25 fire salamander 歐洲火蠑螈"><td class="dataset-id">25</td><td lang="en">fire salamander</td><td>歐洲火蠑螈</td></tr>
+<tr data-search="26 smooth newt 歐洲蠑螈"><td class="dataset-id">26</td><td lang="en">smooth newt</td><td>歐洲蠑螈</td></tr>
+<tr data-search="27 newt 蠑螈"><td class="dataset-id">27</td><td lang="en">newt</td><td>蠑螈</td></tr>
+<tr data-search="28 spotted salamander 斑點鈍口螈"><td class="dataset-id">28</td><td lang="en">spotted salamander</td><td>斑點鈍口螈</td></tr>
+<tr data-search="29 axolotl 六角恐龍"><td class="dataset-id">29</td><td lang="en">axolotl</td><td>六角恐龍</td></tr>
+<tr data-search="30 american bullfrog 美國牛蛙"><td class="dataset-id">30</td><td lang="en">American bullfrog</td><td>美國牛蛙</td></tr>
+<tr data-search="31 tree frog 樹蛙"><td class="dataset-id">31</td><td lang="en">tree frog</td><td>樹蛙</td></tr>
+<tr data-search="32 tailed frog 尾蟾"><td class="dataset-id">32</td><td lang="en">tailed frog</td><td>尾蟾</td></tr>
+<tr data-search="33 loggerhead sea turtle 紅海龜"><td class="dataset-id">33</td><td lang="en">loggerhead sea turtle</td><td>紅海龜</td></tr>
+<tr data-search="34 leatherback sea turtle 稜皮龜"><td class="dataset-id">34</td><td lang="en">leatherback sea turtle</td><td>稜皮龜</td></tr>
+<tr data-search="35 mud turtle 東方動胸龜"><td class="dataset-id">35</td><td lang="en">mud turtle</td><td>東方動胸龜</td></tr>
+<tr data-search="36 terrapin 鑽紋龜"><td class="dataset-id">36</td><td lang="en">terrapin</td><td>鑽紋龜</td></tr>
+<tr data-search="37 box turtle 箱龜"><td class="dataset-id">37</td><td lang="en">box turtle</td><td>箱龜</td></tr>
+<tr data-search="38 banded gecko 豹紋壁虎"><td class="dataset-id">38</td><td lang="en">banded gecko</td><td>豹紋壁虎</td></tr>
+<tr data-search="39 green iguana 綠鬣蜥"><td class="dataset-id">39</td><td lang="en">green iguana</td><td>綠鬣蜥</td></tr>
+<tr data-search="40 carolina anole 安祿蜥"><td class="dataset-id">40</td><td lang="en">Carolina anole</td><td>安祿蜥</td></tr>
+<tr data-search="41 desert grassland whiptail lizard 沙漠鞭尾蜥蜴"><td class="dataset-id">41</td><td lang="en">desert grassland whiptail lizard</td><td>沙漠鞭尾蜥蜴</td></tr>
+<tr data-search="42 agama 彩虹鬣蜥"><td class="dataset-id">42</td><td lang="en">agama</td><td>彩虹鬣蜥</td></tr>
+<tr data-search="43 frilled-necked lizard 傘蜥蜴"><td class="dataset-id">43</td><td lang="en">frilled-necked lizard</td><td>傘蜥蜴</td></tr>
+<tr data-search="44 alligator lizard 鱷蜥"><td class="dataset-id">44</td><td lang="en">alligator lizard</td><td>鱷蜥</td></tr>
+<tr data-search="45 gila monster 美國毒蜥"><td class="dataset-id">45</td><td lang="en">Gila monster</td><td>美國毒蜥</td></tr>
+<tr data-search="46 european green lizard 歐洲綠蜥蜴"><td class="dataset-id">46</td><td lang="en">European green lizard</td><td>歐洲綠蜥蜴</td></tr>
+<tr data-search="47 chameleon 變色龍"><td class="dataset-id">47</td><td lang="en">chameleon</td><td>變色龍</td></tr>
+<tr data-search="48 komodo dragon 科莫多巨蜥"><td class="dataset-id">48</td><td lang="en">Komodo dragon</td><td>科莫多巨蜥</td></tr>
+<tr data-search="49 nile crocodile 尼羅鱷"><td class="dataset-id">49</td><td lang="en">Nile crocodile</td><td>尼羅鱷</td></tr>
+<tr data-search="50 american alligator 美國短吻鱷"><td class="dataset-id">50</td><td lang="en">American alligator</td><td>美國短吻鱷</td></tr>
+<tr data-search="51 triceratops 三角龍"><td class="dataset-id">51</td><td lang="en">triceratops</td><td>三角龍</td></tr>
+<tr data-search="52 worm snake 鉤盲蛇"><td class="dataset-id">52</td><td lang="en">worm snake</td><td>鉤盲蛇</td></tr>
+<tr data-search="53 ring-necked snake 環頸蛇"><td class="dataset-id">53</td><td lang="en">ring-necked snake</td><td>環頸蛇</td></tr>
+<tr data-search="54 eastern hog-nosed snake 豬鼻蛇"><td class="dataset-id">54</td><td lang="en">eastern hog-nosed snake</td><td>豬鼻蛇</td></tr>
+<tr data-search="55 smooth green snake 滑鱗綠樹蛇"><td class="dataset-id">55</td><td lang="en">smooth green snake</td><td>滑鱗綠樹蛇</td></tr>
+<tr data-search="56 kingsnake 王蛇"><td class="dataset-id">56</td><td lang="en">kingsnake</td><td>王蛇</td></tr>
+<tr data-search="57 garter snake 襪帶蛇"><td class="dataset-id">57</td><td lang="en">garter snake</td><td>襪帶蛇</td></tr>
+<tr data-search="58 water snake 水蛇"><td class="dataset-id">58</td><td lang="en">water snake</td><td>水蛇</td></tr>
+<tr data-search="59 vine snake 綠瘦蛇"><td class="dataset-id">59</td><td lang="en">vine snake</td><td>綠瘦蛇</td></tr>
+<tr data-search="60 night snake 夜蛇"><td class="dataset-id">60</td><td lang="en">night snake</td><td>夜蛇</td></tr>
+<tr data-search="61 boa constrictor 紅尾蚺"><td class="dataset-id">61</td><td lang="en">boa constrictor</td><td>紅尾蚺</td></tr>
+<tr data-search="62 african rock python 非洲巖蟒"><td class="dataset-id">62</td><td lang="en">African rock python</td><td>非洲巖蟒</td></tr>
+<tr data-search="63 indian cobra 印度眼鏡蛇"><td class="dataset-id">63</td><td lang="en">Indian cobra</td><td>印度眼鏡蛇</td></tr>
+<tr data-search="64 green mamba 綠曼巴蛇"><td class="dataset-id">64</td><td lang="en">green mamba</td><td>綠曼巴蛇</td></tr>
+<tr data-search="65 sea snake 海蛇"><td class="dataset-id">65</td><td lang="en">sea snake</td><td>海蛇</td></tr>
+<tr data-search="66 saharan horned viper 非洲角蝰蛇"><td class="dataset-id">66</td><td lang="en">Saharan horned viper</td><td>非洲角蝰蛇</td></tr>
+<tr data-search="67 eastern diamondback rattlesnake 東部菱背響尾蛇"><td class="dataset-id">67</td><td lang="en">eastern diamondback rattlesnake</td><td>東部菱背響尾蛇</td></tr>
+<tr data-search="68 sidewinder 角響尾蛇"><td class="dataset-id">68</td><td lang="en">sidewinder</td><td>角響尾蛇</td></tr>
+<tr data-search="69 trilobite 三葉蟲"><td class="dataset-id">69</td><td lang="en">trilobite</td><td>三葉蟲</td></tr>
+<tr data-search="70 harvestman 盲蜘蛛"><td class="dataset-id">70</td><td lang="en">harvestman</td><td>盲蜘蛛</td></tr>
+<tr data-search="71 scorpion 蠍子"><td class="dataset-id">71</td><td lang="en">scorpion</td><td>蠍子</td></tr>
+<tr data-search="72 yellow garden spider 黑金花園蜘蛛"><td class="dataset-id">72</td><td lang="en">yellow garden spider</td><td>黑金花園蜘蛛</td></tr>
+<tr data-search="73 barn spider 穀倉蜘蛛"><td class="dataset-id">73</td><td lang="en">barn spider</td><td>穀倉蜘蛛</td></tr>
+<tr data-search="74 european garden spider 十字園蛛"><td class="dataset-id">74</td><td lang="en">European garden spider</td><td>十字園蛛</td></tr>
+<tr data-search="75 southern black widow 黑寡婦蜘蛛"><td class="dataset-id">75</td><td lang="en">southern black widow</td><td>黑寡婦蜘蛛</td></tr>
+<tr data-search="76 tarantula 塔蘭托毒蛛"><td class="dataset-id">76</td><td lang="en">tarantula</td><td>塔蘭托毒蛛</td></tr>
+<tr data-search="77 wolf spider 狼蛛"><td class="dataset-id">77</td><td lang="en">wolf spider</td><td>狼蛛</td></tr>
+<tr data-search="78 tick 蜱"><td class="dataset-id">78</td><td lang="en">tick</td><td>蜱</td></tr>
+<tr data-search="79 centipede 蜈蚣"><td class="dataset-id">79</td><td lang="en">centipede</td><td>蜈蚣</td></tr>
+<tr data-search="80 black grouse 黑琴雞"><td class="dataset-id">80</td><td lang="en">black grouse</td><td>黑琴雞</td></tr>
+<tr data-search="81 ptarmigan 雷鳥"><td class="dataset-id">81</td><td lang="en">ptarmigan</td><td>雷鳥</td></tr>
+<tr data-search="82 ruffed grouse 披肩榛雞"><td class="dataset-id">82</td><td lang="en">ruffed grouse</td><td>披肩榛雞</td></tr>
+<tr data-search="83 prairie grouse 草原松雞"><td class="dataset-id">83</td><td lang="en">prairie grouse</td><td>草原松雞</td></tr>
+<tr data-search="84 peacock 孔雀"><td class="dataset-id">84</td><td lang="en">peacock</td><td>孔雀</td></tr>
+<tr data-search="85 quail 鵪鶉"><td class="dataset-id">85</td><td lang="en">quail</td><td>鵪鶉</td></tr>
+<tr data-search="86 partridge 鷓鴣"><td class="dataset-id">86</td><td lang="en">partridge</td><td>鷓鴣</td></tr>
+<tr data-search="87 grey parrot 非洲灰鸚鵡"><td class="dataset-id">87</td><td lang="en">grey parrot</td><td>非洲灰鸚鵡</td></tr>
+<tr data-search="88 macaw 金剛鸚鵡"><td class="dataset-id">88</td><td lang="en">macaw</td><td>金剛鸚鵡</td></tr>
+<tr data-search="89 sulphur-crested cockatoo 葵花鳳頭鸚鵡"><td class="dataset-id">89</td><td lang="en">sulphur-crested cockatoo</td><td>葵花鳳頭鸚鵡</td></tr>
+<tr data-search="90 lorikeet 虹彩吸蜜鸚鵡"><td class="dataset-id">90</td><td lang="en">lorikeet</td><td>虹彩吸蜜鸚鵡</td></tr>
+<tr data-search="91 coucal 大毛雞"><td class="dataset-id">91</td><td lang="en">coucal</td><td>大毛雞</td></tr>
+<tr data-search="92 bee eater 蜂虎"><td class="dataset-id">92</td><td lang="en">bee eater</td><td>蜂虎</td></tr>
+<tr data-search="93 hornbill 犀鳥"><td class="dataset-id">93</td><td lang="en">hornbill</td><td>犀鳥</td></tr>
+<tr data-search="94 hummingbird 蜂鳥"><td class="dataset-id">94</td><td lang="en">hummingbird</td><td>蜂鳥</td></tr>
+<tr data-search="95 jacamar 鶲鴷"><td class="dataset-id">95</td><td lang="en">jacamar</td><td>鶲鴷</td></tr>
+<tr data-search="96 toucan 巨嘴鳥"><td class="dataset-id">96</td><td lang="en">toucan</td><td>巨嘴鳥</td></tr>
+<tr data-search="97 duck 鴨子"><td class="dataset-id">97</td><td lang="en">duck</td><td>鴨子</td></tr>
+<tr data-search="98 red-breasted merganser 紅胸秋沙鴨"><td class="dataset-id">98</td><td lang="en">red-breasted merganser</td><td>紅胸秋沙鴨</td></tr>
+<tr data-search="99 goose 鵝"><td class="dataset-id">99</td><td lang="en">goose</td><td>鵝</td></tr>
+<tr data-search="100 black swan 黑天鵝"><td class="dataset-id">100</td><td lang="en">black swan</td><td>黑天鵝</td></tr>
+<tr data-search="101 tusker 巨齒動物"><td class="dataset-id">101</td><td lang="en">tusker</td><td>巨齒動物</td></tr>
+<tr data-search="102 echidna 澳洲針鼴"><td class="dataset-id">102</td><td lang="en">echidna</td><td>澳洲針鼴</td></tr>
+<tr data-search="103 platypus 鴨嘴獸"><td class="dataset-id">103</td><td lang="en">platypus</td><td>鴨嘴獸</td></tr>
+<tr data-search="104 wallaby 沙袋鼠"><td class="dataset-id">104</td><td lang="en">wallaby</td><td>沙袋鼠</td></tr>
+<tr data-search="105 koala 考拉"><td class="dataset-id">105</td><td lang="en">koala</td><td>考拉</td></tr>
+<tr data-search="106 wombat 袋熊"><td class="dataset-id">106</td><td lang="en">wombat</td><td>袋熊</td></tr>
+<tr data-search="107 jellyfish 水母"><td class="dataset-id">107</td><td lang="en">jellyfish</td><td>水母</td></tr>
+<tr data-search="108 sea anemone 海葵"><td class="dataset-id">108</td><td lang="en">sea anemone</td><td>海葵</td></tr>
+<tr data-search="109 brain coral 腦珊瑚"><td class="dataset-id">109</td><td lang="en">brain coral</td><td>腦珊瑚</td></tr>
+<tr data-search="110 flatworm 扁蟲"><td class="dataset-id">110</td><td lang="en">flatworm</td><td>扁蟲</td></tr>
+<tr data-search="111 nematode 線蟲"><td class="dataset-id">111</td><td lang="en">nematode</td><td>線蟲</td></tr>
+<tr data-search="112 conch 海螺"><td class="dataset-id">112</td><td lang="en">conch</td><td>海螺</td></tr>
+<tr data-search="113 snail 蝸牛"><td class="dataset-id">113</td><td lang="en">snail</td><td>蝸牛</td></tr>
+<tr data-search="114 slug 鼻涕蟲"><td class="dataset-id">114</td><td lang="en">slug</td><td>鼻涕蟲</td></tr>
+<tr data-search="115 sea slug 海蛞蝓"><td class="dataset-id">115</td><td lang="en">sea slug</td><td>海蛞蝓</td></tr>
+<tr data-search="116 chiton 石鱉"><td class="dataset-id">116</td><td lang="en">chiton</td><td>石鱉</td></tr>
+<tr data-search="117 chambered nautilus 鸚鵡螺"><td class="dataset-id">117</td><td lang="en">chambered nautilus</td><td>鸚鵡螺</td></tr>
+<tr data-search="118 dungeness crab 珍寶蟹"><td class="dataset-id">118</td><td lang="en">Dungeness crab</td><td>珍寶蟹</td></tr>
+<tr data-search="119 rock crab 紅黃道蟹"><td class="dataset-id">119</td><td lang="en">rock crab</td><td>紅黃道蟹</td></tr>
+<tr data-search="120 fiddler crab 招潮蟹"><td class="dataset-id">120</td><td lang="en">fiddler crab</td><td>招潮蟹</td></tr>
+<tr data-search="121 red king crab 阿拉斯加帝王蟹"><td class="dataset-id">121</td><td lang="en">red king crab</td><td>阿拉斯加帝王蟹</td></tr>
+<tr data-search="122 american lobster 美國龍蝦"><td class="dataset-id">122</td><td lang="en">American lobster</td><td>美國龍蝦</td></tr>
+<tr data-search="123 spiny lobster 斷溝龍蝦"><td class="dataset-id">123</td><td lang="en">spiny lobster</td><td>斷溝龍蝦</td></tr>
+<tr data-search="124 crayfish 小龍蝦"><td class="dataset-id">124</td><td lang="en">crayfish</td><td>小龍蝦</td></tr>
+<tr data-search="125 hermit crab 寄居蟹"><td class="dataset-id">125</td><td lang="en">hermit crab</td><td>寄居蟹</td></tr>
+<tr data-search="126 isopod 大王具足蟲"><td class="dataset-id">126</td><td lang="en">isopod</td><td>大王具足蟲</td></tr>
+<tr data-search="127 white stork 白鸛"><td class="dataset-id">127</td><td lang="en">white stork</td><td>白鸛</td></tr>
+<tr data-search="128 black stork 黑鸛"><td class="dataset-id">128</td><td lang="en">black stork</td><td>黑鸛</td></tr>
+<tr data-search="129 spoonbill 玫瑰琵鷺"><td class="dataset-id">129</td><td lang="en">spoonbill</td><td>玫瑰琵鷺</td></tr>
+<tr data-search="130 flamingo 火烈鳥"><td class="dataset-id">130</td><td lang="en">flamingo</td><td>火烈鳥</td></tr>
+<tr data-search="131 little blue heron 小藍鷺"><td class="dataset-id">131</td><td lang="en">little blue heron</td><td>小藍鷺</td></tr>
+<tr data-search="132 great egret 大白鷺"><td class="dataset-id">132</td><td lang="en">great egret</td><td>大白鷺</td></tr>
+<tr data-search="133 bittern 美洲麻鳽"><td class="dataset-id">133</td><td lang="en">bittern</td><td>美洲麻鳽</td></tr>
+<tr data-search="134 crane (bird) 鶴"><td class="dataset-id">134</td><td lang="en">crane (bird)</td><td>鶴</td></tr>
+<tr data-search="135 limpkin 秧鶴"><td class="dataset-id">135</td><td lang="en">limpkin</td><td>秧鶴</td></tr>
+<tr data-search="136 common gallinule 美洲黑水雞"><td class="dataset-id">136</td><td lang="en">common gallinule</td><td>美洲黑水雞</td></tr>
+<tr data-search="137 american coot 美洲骨頂"><td class="dataset-id">137</td><td lang="en">American coot</td><td>美洲骨頂</td></tr>
+<tr data-search="138 bustard 鴇"><td class="dataset-id">138</td><td lang="en">bustard</td><td>鴇</td></tr>
+<tr data-search="139 ruddy turnstone 紅翻石鷸"><td class="dataset-id">139</td><td lang="en">ruddy turnstone</td><td>紅翻石鷸</td></tr>
+<tr data-search="140 dunlin 紅背鷸"><td class="dataset-id">140</td><td lang="en">dunlin</td><td>紅背鷸</td></tr>
+<tr data-search="141 common redshank 紅腳鷸"><td class="dataset-id">141</td><td lang="en">common redshank</td><td>紅腳鷸</td></tr>
+<tr data-search="142 dowitcher 長嘴半蹼鷸"><td class="dataset-id">142</td><td lang="en">dowitcher</td><td>長嘴半蹼鷸</td></tr>
+<tr data-search="143 oystercatcher 蠣鷸"><td class="dataset-id">143</td><td lang="en">oystercatcher</td><td>蠣鷸</td></tr>
+<tr data-search="144 pelican 鵜鶘"><td class="dataset-id">144</td><td lang="en">pelican</td><td>鵜鶘</td></tr>
+<tr data-search="145 king penguin 國王企鵝"><td class="dataset-id">145</td><td lang="en">king penguin</td><td>國王企鵝</td></tr>
+<tr data-search="146 albatross 信天翁"><td class="dataset-id">146</td><td lang="en">albatross</td><td>信天翁</td></tr>
+<tr data-search="147 grey whale 灰鯨"><td class="dataset-id">147</td><td lang="en">grey whale</td><td>灰鯨</td></tr>
+<tr data-search="148 killer whale 殺人鯨"><td class="dataset-id">148</td><td lang="en">killer whale</td><td>殺人鯨</td></tr>
+<tr data-search="149 dugong 儒艮"><td class="dataset-id">149</td><td lang="en">dugong</td><td>儒艮</td></tr>
+<tr data-search="150 sea lion 海獅"><td class="dataset-id">150</td><td lang="en">sea lion</td><td>海獅</td></tr>
+<tr data-search="151 chihuahua 吉娃娃"><td class="dataset-id">151</td><td lang="en">Chihuahua</td><td>吉娃娃</td></tr>
+<tr data-search="152 japanese chin 日本狆犬"><td class="dataset-id">152</td><td lang="en">Japanese Chin</td><td>日本狆犬</td></tr>
+<tr data-search="153 maltese 馬爾濟斯犬"><td class="dataset-id">153</td><td lang="en">Maltese</td><td>馬爾濟斯犬</td></tr>
+<tr data-search="154 pekingese 京巴犬"><td class="dataset-id">154</td><td lang="en">Pekingese</td><td>京巴犬</td></tr>
+<tr data-search="155 shih tzu 西施犬"><td class="dataset-id">155</td><td lang="en">Shih Tzu</td><td>西施犬</td></tr>
+<tr data-search="156 king charles spaniel 查理士王小獵犬"><td class="dataset-id">156</td><td lang="en">King Charles Spaniel</td><td>查理士王小獵犬</td></tr>
+<tr data-search="157 papillon 蝴蝶犬"><td class="dataset-id">157</td><td lang="en">Papillon</td><td>蝴蝶犬</td></tr>
+<tr data-search="158 toy terrier 英國玩具梗"><td class="dataset-id">158</td><td lang="en">toy terrier</td><td>英國玩具梗</td></tr>
+<tr data-search="159 rhodesian ridgeback 羅得西亞長背獵狗"><td class="dataset-id">159</td><td lang="en">Rhodesian Ridgeback</td><td>羅得西亞長背獵狗</td></tr>
+<tr data-search="160 afghan hound 阿富汗獵犬"><td class="dataset-id">160</td><td lang="en">Afghan Hound</td><td>阿富汗獵犬</td></tr>
+<tr data-search="161 basset hound 巴吉度獵犬"><td class="dataset-id">161</td><td lang="en">Basset Hound</td><td>巴吉度獵犬</td></tr>
+<tr data-search="162 beagle 比格犬"><td class="dataset-id">162</td><td lang="en">Beagle</td><td>比格犬</td></tr>
+<tr data-search="163 bloodhound 尋血獵犬"><td class="dataset-id">163</td><td lang="en">Bloodhound</td><td>尋血獵犬</td></tr>
+<tr data-search="164 bluetick coonhound 布魯泰克獵浣熊犬"><td class="dataset-id">164</td><td lang="en">Bluetick Coonhound</td><td>布魯泰克獵浣熊犬</td></tr>
+<tr data-search="165 black and tan coonhound 黑褐獵浣熊犬"><td class="dataset-id">165</td><td lang="en">Black and Tan Coonhound</td><td>黑褐獵浣熊犬</td></tr>
+<tr data-search="166 treeing walker coonhound 樹叢浣熊獵犬"><td class="dataset-id">166</td><td lang="en">Treeing Walker Coonhound</td><td>樹叢浣熊獵犬</td></tr>
+<tr data-search="167 english foxhound 英國獵狐犬"><td class="dataset-id">167</td><td lang="en">English foxhound</td><td>英國獵狐犬</td></tr>
+<tr data-search="168 redbone coonhound 紅浣熊獵犬"><td class="dataset-id">168</td><td lang="en">Redbone Coonhound</td><td>紅浣熊獵犬</td></tr>
+<tr data-search="169 borzoi 蘇俄牧羊犬"><td class="dataset-id">169</td><td lang="en">borzoi</td><td>蘇俄牧羊犬</td></tr>
+<tr data-search="170 irish wolfhound 愛爾蘭獵狼犬"><td class="dataset-id">170</td><td lang="en">Irish Wolfhound</td><td>愛爾蘭獵狼犬</td></tr>
+<tr data-search="171 italian greyhound 義大利灰狗"><td class="dataset-id">171</td><td lang="en">Italian Greyhound</td><td>義大利灰狗</td></tr>
+<tr data-search="172 whippet 惠位元犬"><td class="dataset-id">172</td><td lang="en">Whippet</td><td>惠位元犬</td></tr>
+<tr data-search="173 ibizan hound 伊比莎獵犬"><td class="dataset-id">173</td><td lang="en">Ibizan Hound</td><td>伊比莎獵犬</td></tr>
+<tr data-search="174 norwegian elkhound 挪威黑獵鹿犬"><td class="dataset-id">174</td><td lang="en">Norwegian Elkhound</td><td>挪威黑獵鹿犬</td></tr>
+<tr data-search="175 otterhound 奧達獵犬"><td class="dataset-id">175</td><td lang="en">Otterhound</td><td>奧達獵犬</td></tr>
+<tr data-search="176 saluki 薩路基獵犬"><td class="dataset-id">176</td><td lang="en">Saluki</td><td>薩路基獵犬</td></tr>
+<tr data-search="177 scottish deerhound 蘇格蘭獵鹿犬"><td class="dataset-id">177</td><td lang="en">Scottish Deerhound</td><td>蘇格蘭獵鹿犬</td></tr>
+<tr data-search="178 weimaraner 威瑪獵犬"><td class="dataset-id">178</td><td lang="en">Weimaraner</td><td>威瑪獵犬</td></tr>
+<tr data-search="179 staffordshire bull terrier 斯塔福德郡鬥牛犬"><td class="dataset-id">179</td><td lang="en">Staffordshire Bull Terrier</td><td>斯塔福德郡鬥牛犬</td></tr>
+<tr data-search="180 american staffordshire terrier 美國斯塔福德郡梗"><td class="dataset-id">180</td><td lang="en">American Staffordshire Terrier</td><td>美國斯塔福德郡梗</td></tr>
+<tr data-search="181 bedlington terrier 貝德靈頓梗"><td class="dataset-id">181</td><td lang="en">Bedlington Terrier</td><td>貝德靈頓梗</td></tr>
+<tr data-search="182 border terrier 邊境梗"><td class="dataset-id">182</td><td lang="en">Border Terrier</td><td>邊境梗</td></tr>
+<tr data-search="183 kerry blue terrier 凱麗藍梗"><td class="dataset-id">183</td><td lang="en">Kerry Blue Terrier</td><td>凱麗藍梗</td></tr>
+<tr data-search="184 irish terrier 愛爾蘭梗"><td class="dataset-id">184</td><td lang="en">Irish Terrier</td><td>愛爾蘭梗</td></tr>
+<tr data-search="185 norfolk terrier 諾福克梗"><td class="dataset-id">185</td><td lang="en">Norfolk Terrier</td><td>諾福克梗</td></tr>
+<tr data-search="186 norwich terrier 諾維奇梗"><td class="dataset-id">186</td><td lang="en">Norwich Terrier</td><td>諾維奇梗</td></tr>
+<tr data-search="187 yorkshire terrier 約克夏梗犬"><td class="dataset-id">187</td><td lang="en">Yorkshire Terrier</td><td>約克夏梗犬</td></tr>
+<tr data-search="188 wire fox terrier 剛毛獵狐梗"><td class="dataset-id">188</td><td lang="en">Wire Fox Terrier</td><td>剛毛獵狐梗</td></tr>
+<tr data-search="189 lakeland terrier 湖畔梗"><td class="dataset-id">189</td><td lang="en">Lakeland Terrier</td><td>湖畔梗</td></tr>
+<tr data-search="190 sealyham terrier 錫利哈姆梗"><td class="dataset-id">190</td><td lang="en">Sealyham Terrier</td><td>錫利哈姆梗</td></tr>
+<tr data-search="191 airedale terrier 艾爾谷犬"><td class="dataset-id">191</td><td lang="en">Airedale Terrier</td><td>艾爾谷犬</td></tr>
+<tr data-search="192 cairn terrier 凱恩梗"><td class="dataset-id">192</td><td lang="en">Cairn Terrier</td><td>凱恩梗</td></tr>
+<tr data-search="193 australian terrier 澳大利亞梗"><td class="dataset-id">193</td><td lang="en">Australian Terrier</td><td>澳大利亞梗</td></tr>
+<tr data-search="194 dandie dinmont terrier 丹迪丁蒙梗"><td class="dataset-id">194</td><td lang="en">Dandie Dinmont Terrier</td><td>丹迪丁蒙梗</td></tr>
+<tr data-search="195 boston terrier 波士頓梗"><td class="dataset-id">195</td><td lang="en">Boston Terrier</td><td>波士頓梗</td></tr>
+<tr data-search="196 miniature schnauzer 迷你雪納瑞犬"><td class="dataset-id">196</td><td lang="en">Miniature Schnauzer</td><td>迷你雪納瑞犬</td></tr>
+<tr data-search="197 giant schnauzer 巨型雪納瑞犬"><td class="dataset-id">197</td><td lang="en">Giant Schnauzer</td><td>巨型雪納瑞犬</td></tr>
+<tr data-search="198 standard schnauzer 標準雪納瑞犬"><td class="dataset-id">198</td><td lang="en">Standard Schnauzer</td><td>標準雪納瑞犬</td></tr>
+<tr data-search="199 scottish terrier 蘇格蘭梗犬"><td class="dataset-id">199</td><td lang="en">Scottish Terrier</td><td>蘇格蘭梗犬</td></tr>
+<tr data-search="200 tibetan terrier 西藏梗"><td class="dataset-id">200</td><td lang="en">Tibetan Terrier</td><td>西藏梗</td></tr>
+<tr data-search="201 australian silky terrier 絲毛梗"><td class="dataset-id">201</td><td lang="en">Australian Silky Terrier</td><td>絲毛梗</td></tr>
+<tr data-search="202 soft-coated wheaten terrier 愛爾蘭軟毛梗犬"><td class="dataset-id">202</td><td lang="en">Soft-coated Wheaten Terrier</td><td>愛爾蘭軟毛梗犬</td></tr>
+<tr data-search="203 west highland white terrier 西高地白梗"><td class="dataset-id">203</td><td lang="en">West Highland White Terrier</td><td>西高地白梗</td></tr>
+<tr data-search="204 lhasa apso 拉薩阿普索犬"><td class="dataset-id">204</td><td lang="en">Lhasa Apso</td><td>拉薩阿普索犬</td></tr>
+<tr data-search="205 flat-coated retriever 平毛尋回犬"><td class="dataset-id">205</td><td lang="en">Flat-Coated Retriever</td><td>平毛尋回犬</td></tr>
+<tr data-search="206 curly-coated retriever 捲毛尋回犬"><td class="dataset-id">206</td><td lang="en">Curly-coated Retriever</td><td>捲毛尋回犬</td></tr>
+<tr data-search="207 golden retriever 金毛獵犬"><td class="dataset-id">207</td><td lang="en">Golden Retriever</td><td>金毛獵犬</td></tr>
+<tr data-search="208 labrador retriever 拉布拉多獵犬"><td class="dataset-id">208</td><td lang="en">Labrador Retriever</td><td>拉布拉多獵犬</td></tr>
+<tr data-search="209 chesapeake bay retriever 乞沙比克獵犬"><td class="dataset-id">209</td><td lang="en">Chesapeake Bay Retriever</td><td>乞沙比克獵犬</td></tr>
+<tr data-search="210 german shorthaired pointer 德國短毛指示犬"><td class="dataset-id">210</td><td lang="en">German Shorthaired Pointer</td><td>德國短毛指示犬</td></tr>
+<tr data-search="211 vizsla 維茲拉犬"><td class="dataset-id">211</td><td lang="en">Vizsla</td><td>維茲拉犬</td></tr>
+<tr data-search="212 english setter 英國塞特犬"><td class="dataset-id">212</td><td lang="en">English Setter</td><td>英國塞特犬</td></tr>
+<tr data-search="213 irish setter 愛爾蘭雪達犬"><td class="dataset-id">213</td><td lang="en">Irish Setter</td><td>愛爾蘭雪達犬</td></tr>
+<tr data-search="214 gordon setter 戈登雪達犬"><td class="dataset-id">214</td><td lang="en">Gordon Setter</td><td>戈登雪達犬</td></tr>
+<tr data-search="215 brittany 布列塔尼犬獵犬"><td class="dataset-id">215</td><td lang="en">Brittany</td><td>布列塔尼犬獵犬</td></tr>
+<tr data-search="216 clumber spaniel 小型西班牙獵犬"><td class="dataset-id">216</td><td lang="en">Clumber Spaniel</td><td>小型西班牙獵犬</td></tr>
+<tr data-search="217 english springer spaniel 英國史賓格犬"><td class="dataset-id">217</td><td lang="en">English Springer Spaniel</td><td>英國史賓格犬</td></tr>
+<tr data-search="218 welsh springer spaniel 威爾士史賓格犬"><td class="dataset-id">218</td><td lang="en">Welsh Springer Spaniel</td><td>威爾士史賓格犬</td></tr>
+<tr data-search="219 cocker spaniels 可卡犬"><td class="dataset-id">219</td><td lang="en">Cocker Spaniels</td><td>可卡犬</td></tr>
+<tr data-search="220 sussex spaniel 薩塞克斯獵犬"><td class="dataset-id">220</td><td lang="en">Sussex Spaniel</td><td>薩塞克斯獵犬</td></tr>
+<tr data-search="221 irish water spaniel 愛爾蘭水獵犬"><td class="dataset-id">221</td><td lang="en">Irish Water Spaniel</td><td>愛爾蘭水獵犬</td></tr>
+<tr data-search="222 kuvasz 庫瓦茲犬"><td class="dataset-id">222</td><td lang="en">Kuvasz</td><td>庫瓦茲犬</td></tr>
+<tr data-search="223 schipperke 舒柏奇犬"><td class="dataset-id">223</td><td lang="en">Schipperke</td><td>舒柏奇犬</td></tr>
+<tr data-search="224 groenendael 比利時牧羊犬"><td class="dataset-id">224</td><td lang="en">Groenendael</td><td>比利時牧羊犬</td></tr>
+<tr data-search="225 malinois 馬裡努阿犬"><td class="dataset-id">225</td><td lang="en">Malinois</td><td>馬裡努阿犬</td></tr>
+<tr data-search="226 briard 伯瑞犬"><td class="dataset-id">226</td><td lang="en">Briard</td><td>伯瑞犬</td></tr>
+<tr data-search="227 australian kelpie 凱爾皮犬"><td class="dataset-id">227</td><td lang="en">Australian Kelpie</td><td>凱爾皮犬</td></tr>
+<tr data-search="228 komondor 可蒙犬"><td class="dataset-id">228</td><td lang="en">Komondor</td><td>可蒙犬</td></tr>
+<tr data-search="229 old english sheepdog 老英國牧羊犬"><td class="dataset-id">229</td><td lang="en">Old English Sheepdog</td><td>老英國牧羊犬</td></tr>
+<tr data-search="230 shetland sheepdog 喜樂蒂牧羊犬"><td class="dataset-id">230</td><td lang="en">Shetland Sheepdog</td><td>喜樂蒂牧羊犬</td></tr>
+<tr data-search="231 collie 牧羊犬"><td class="dataset-id">231</td><td lang="en">collie</td><td>牧羊犬</td></tr>
+<tr data-search="232 border collie 邊境牧羊犬"><td class="dataset-id">232</td><td lang="en">Border Collie</td><td>邊境牧羊犬</td></tr>
+<tr data-search="233 bouvier des flandres 法蘭德斯牧牛狗"><td class="dataset-id">233</td><td lang="en">Bouvier des Flandres</td><td>法蘭德斯牧牛狗</td></tr>
+<tr data-search="234 rottweiler 羅特韋爾犬"><td class="dataset-id">234</td><td lang="en">Rottweiler</td><td>羅特韋爾犬</td></tr>
+<tr data-search="235 german shepherd dog 德國牧羊犬"><td class="dataset-id">235</td><td lang="en">German Shepherd Dog</td><td>德國牧羊犬</td></tr>
+<tr data-search="236 dobermann 多伯曼犬"><td class="dataset-id">236</td><td lang="en">Dobermann</td><td>多伯曼犬</td></tr>
+<tr data-search="237 miniature pinscher 迷你杜賓犬"><td class="dataset-id">237</td><td lang="en">Miniature Pinscher</td><td>迷你杜賓犬</td></tr>
+<tr data-search="238 greater swiss mountain dog 大瑞士山地犬"><td class="dataset-id">238</td><td lang="en">Greater Swiss Mountain Dog</td><td>大瑞士山地犬</td></tr>
+<tr data-search="239 bernese mountain dog 伯恩山犬"><td class="dataset-id">239</td><td lang="en">Bernese Mountain Dog</td><td>伯恩山犬</td></tr>
+<tr data-search="240 appenzeller sennenhund 阿策爾山犬"><td class="dataset-id">240</td><td lang="en">Appenzeller Sennenhund</td><td>阿策爾山犬</td></tr>
+<tr data-search="241 entlebucher sennenhund 恩特爾布赫山犬"><td class="dataset-id">241</td><td lang="en">Entlebucher Sennenhund</td><td>恩特爾布赫山犬</td></tr>
+<tr data-search="242 boxer 拳師狗"><td class="dataset-id">242</td><td lang="en">Boxer</td><td>拳師狗</td></tr>
+<tr data-search="243 bullmastiff 鬥牛獒"><td class="dataset-id">243</td><td lang="en">Bullmastiff</td><td>鬥牛獒</td></tr>
+<tr data-search="244 tibetan mastiff 藏獒"><td class="dataset-id">244</td><td lang="en">Tibetan Mastiff</td><td>藏獒</td></tr>
+<tr data-search="245 french bulldog 法國鬥牛犬"><td class="dataset-id">245</td><td lang="en">French Bulldog</td><td>法國鬥牛犬</td></tr>
+<tr data-search="246 great dane 大丹犬"><td class="dataset-id">246</td><td lang="en">Great Dane</td><td>大丹犬</td></tr>
+<tr data-search="247 st. bernard 聖伯納德狗"><td class="dataset-id">247</td><td lang="en">St. Bernard</td><td>聖伯納德狗</td></tr>
+<tr data-search="248 husky 哈士奇"><td class="dataset-id">248</td><td lang="en">husky</td><td>哈士奇</td></tr>
+<tr data-search="249 alaskan malamute 阿拉斯加雪橇犬"><td class="dataset-id">249</td><td lang="en">Alaskan Malamute</td><td>阿拉斯加雪橇犬</td></tr>
+<tr data-search="250 siberian husky 西伯利亞雪橇犬"><td class="dataset-id">250</td><td lang="en">Siberian Husky</td><td>西伯利亞雪橇犬</td></tr>
+<tr data-search="251 dalmatian 斑點狗"><td class="dataset-id">251</td><td lang="en">Dalmatian</td><td>斑點狗</td></tr>
+<tr data-search="252 affenpinscher 猴犬"><td class="dataset-id">252</td><td lang="en">Affenpinscher</td><td>猴犬</td></tr>
+<tr data-search="253 basenji 巴仙吉犬"><td class="dataset-id">253</td><td lang="en">Basenji</td><td>巴仙吉犬</td></tr>
+<tr data-search="254 pug 巴哥犬"><td class="dataset-id">254</td><td lang="en">pug</td><td>巴哥犬</td></tr>
+<tr data-search="255 leonberger 蘭波格犬"><td class="dataset-id">255</td><td lang="en">Leonberger</td><td>蘭波格犬</td></tr>
+<tr data-search="256 newfoundland 紐芬蘭犬"><td class="dataset-id">256</td><td lang="en">Newfoundland</td><td>紐芬蘭犬</td></tr>
+<tr data-search="257 pyrenean mountain dog 大白熊犬"><td class="dataset-id">257</td><td lang="en">Pyrenean Mountain Dog</td><td>大白熊犬</td></tr>
+<tr data-search="258 samoyed 薩摩耶犬"><td class="dataset-id">258</td><td lang="en">Samoyed</td><td>薩摩耶犬</td></tr>
+<tr data-search="259 pomeranian 博美犬"><td class="dataset-id">259</td><td lang="en">Pomeranian</td><td>博美犬</td></tr>
+<tr data-search="260 chow chow 鬆獅"><td class="dataset-id">260</td><td lang="en">Chow Chow</td><td>鬆獅</td></tr>
+<tr data-search="261 keeshond 毛獅犬"><td class="dataset-id">261</td><td lang="en">Keeshond</td><td>毛獅犬</td></tr>
+<tr data-search="262 griffon bruxellois 布魯塞爾格林芬犬"><td class="dataset-id">262</td><td lang="en">Griffon Bruxellois</td><td>布魯塞爾格林芬犬</td></tr>
+<tr data-search="263 pembroke welsh corgi 彭布洛克威爾士科基犬"><td class="dataset-id">263</td><td lang="en">Pembroke Welsh Corgi</td><td>彭布洛克威爾士科基犬</td></tr>
+<tr data-search="264 cardigan welsh corgi 卡狄根威爾斯柯基犬"><td class="dataset-id">264</td><td lang="en">Cardigan Welsh Corgi</td><td>卡狄根威爾斯柯基犬</td></tr>
+<tr data-search="265 toy poodle 玩具貴賓犬"><td class="dataset-id">265</td><td lang="en">Toy Poodle</td><td>玩具貴賓犬</td></tr>
+<tr data-search="266 miniature poodle 迷你貴賓犬"><td class="dataset-id">266</td><td lang="en">Miniature Poodle</td><td>迷你貴賓犬</td></tr>
+<tr data-search="267 standard poodle 標準貴賓犬"><td class="dataset-id">267</td><td lang="en">Standard Poodle</td><td>標準貴賓犬</td></tr>
+<tr data-search="268 mexican hairless dog 墨西哥無毛犬"><td class="dataset-id">268</td><td lang="en">Mexican hairless dog</td><td>墨西哥無毛犬</td></tr>
+<tr data-search="269 grey wolf 灰狼"><td class="dataset-id">269</td><td lang="en">grey wolf</td><td>灰狼</td></tr>
+<tr data-search="270 alaskan tundra wolf 阿拉斯加苔原狼"><td class="dataset-id">270</td><td lang="en">Alaskan tundra wolf</td><td>阿拉斯加苔原狼</td></tr>
+<tr data-search="271 red wolf 紅狼"><td class="dataset-id">271</td><td lang="en">red wolf</td><td>紅狼</td></tr>
+<tr data-search="272 coyote 郊狼"><td class="dataset-id">272</td><td lang="en">coyote</td><td>郊狼</td></tr>
+<tr data-search="273 dingo 澳洲野狗"><td class="dataset-id">273</td><td lang="en">dingo</td><td>澳洲野狗</td></tr>
+<tr data-search="274 dhole 豺"><td class="dataset-id">274</td><td lang="en">dhole</td><td>豺</td></tr>
+<tr data-search="275 african wild dog 非洲野犬"><td class="dataset-id">275</td><td lang="en">African wild dog</td><td>非洲野犬</td></tr>
+<tr data-search="276 hyena 鬣狗"><td class="dataset-id">276</td><td lang="en">hyena</td><td>鬣狗</td></tr>
+<tr data-search="277 red fox 紅狐"><td class="dataset-id">277</td><td lang="en">red fox</td><td>紅狐</td></tr>
+<tr data-search="278 kit fox 敏狐"><td class="dataset-id">278</td><td lang="en">kit fox</td><td>敏狐</td></tr>
+<tr data-search="279 arctic fox 北極狐"><td class="dataset-id">279</td><td lang="en">Arctic fox</td><td>北極狐</td></tr>
+<tr data-search="280 grey fox 灰狐"><td class="dataset-id">280</td><td lang="en">grey fox</td><td>灰狐</td></tr>
+<tr data-search="281 tabby cat 虎斑貓"><td class="dataset-id">281</td><td lang="en">tabby cat</td><td>虎斑貓</td></tr>
+<tr data-search="282 tiger cat 孟加拉貓"><td class="dataset-id">282</td><td lang="en">tiger cat</td><td>孟加拉貓</td></tr>
+<tr data-search="283 persian cat 波斯貓"><td class="dataset-id">283</td><td lang="en">Persian cat</td><td>波斯貓</td></tr>
+<tr data-search="284 siamese cat 暹羅貓"><td class="dataset-id">284</td><td lang="en">Siamese cat</td><td>暹羅貓</td></tr>
+<tr data-search="285 egyptian mau 埃及貓"><td class="dataset-id">285</td><td lang="en">Egyptian Mau</td><td>埃及貓</td></tr>
+<tr data-search="286 cougar 美洲獅"><td class="dataset-id">286</td><td lang="en">cougar</td><td>美洲獅</td></tr>
+<tr data-search="287 lynx 猞猁"><td class="dataset-id">287</td><td lang="en">lynx</td><td>猞猁</td></tr>
+<tr data-search="288 leopard 美洲豹"><td class="dataset-id">288</td><td lang="en">leopard</td><td>美洲豹</td></tr>
+<tr data-search="289 snow leopard 雪豹"><td class="dataset-id">289</td><td lang="en">snow leopard</td><td>雪豹</td></tr>
+<tr data-search="290 jaguar 捷豹"><td class="dataset-id">290</td><td lang="en">jaguar</td><td>捷豹</td></tr>
+<tr data-search="291 lion 獅子"><td class="dataset-id">291</td><td lang="en">lion</td><td>獅子</td></tr>
+<tr data-search="292 tiger 老虎"><td class="dataset-id">292</td><td lang="en">tiger</td><td>老虎</td></tr>
+<tr data-search="293 cheetah 獵豹"><td class="dataset-id">293</td><td lang="en">cheetah</td><td>獵豹</td></tr>
+<tr data-search="294 brown bear 棕熊"><td class="dataset-id">294</td><td lang="en">brown bear</td><td>棕熊</td></tr>
+<tr data-search="295 american black bear 美洲黑熊"><td class="dataset-id">295</td><td lang="en">American black bear</td><td>美洲黑熊</td></tr>
+<tr data-search="296 polar bear 北極熊"><td class="dataset-id">296</td><td lang="en">polar bear</td><td>北極熊</td></tr>
+<tr data-search="297 sloth bear 懶熊"><td class="dataset-id">297</td><td lang="en">sloth bear</td><td>懶熊</td></tr>
+<tr data-search="298 mongoose 侏獴"><td class="dataset-id">298</td><td lang="en">mongoose</td><td>侏獴</td></tr>
+<tr data-search="299 meerkat 狐獴"><td class="dataset-id">299</td><td lang="en">meerkat</td><td>狐獴</td></tr>
+<tr data-search="300 tiger beetle 虎甲"><td class="dataset-id">300</td><td lang="en">tiger beetle</td><td>虎甲</td></tr>
+<tr data-search="301 ladybug 瓢蟲"><td class="dataset-id">301</td><td lang="en">ladybug</td><td>瓢蟲</td></tr>
+<tr data-search="302 ground beetle 步甲"><td class="dataset-id">302</td><td lang="en">ground beetle</td><td>步甲</td></tr>
+<tr data-search="303 longhorn beetle 天牛"><td class="dataset-id">303</td><td lang="en">longhorn beetle</td><td>天牛</td></tr>
+<tr data-search="304 leaf beetle 金花蟲"><td class="dataset-id">304</td><td lang="en">leaf beetle</td><td>金花蟲</td></tr>
+<tr data-search="305 dung beetle 蜣螂"><td class="dataset-id">305</td><td lang="en">dung beetle</td><td>蜣螂</td></tr>
+<tr data-search="306 rhinoceros beetle 犀金龜"><td class="dataset-id">306</td><td lang="en">rhinoceros beetle</td><td>犀金龜</td></tr>
+<tr data-search="307 weevil 象鼻蟲"><td class="dataset-id">307</td><td lang="en">weevil</td><td>象鼻蟲</td></tr>
+<tr data-search="308 fly 蒼蠅"><td class="dataset-id">308</td><td lang="en">fly</td><td>蒼蠅</td></tr>
+<tr data-search="309 bee 蜜蜂"><td class="dataset-id">309</td><td lang="en">bee</td><td>蜜蜂</td></tr>
+<tr data-search="310 ant 螞蟻"><td class="dataset-id">310</td><td lang="en">ant</td><td>螞蟻</td></tr>
+<tr data-search="311 grasshopper 草蜢"><td class="dataset-id">311</td><td lang="en">grasshopper</td><td>草蜢</td></tr>
+<tr data-search="312 cricket 蟋蟀"><td class="dataset-id">312</td><td lang="en">cricket</td><td>蟋蟀</td></tr>
+<tr data-search="313 stick insect 竹節蟲"><td class="dataset-id">313</td><td lang="en">stick insect</td><td>竹節蟲</td></tr>
+<tr data-search="314 cockroach 蟑螂"><td class="dataset-id">314</td><td lang="en">cockroach</td><td>蟑螂</td></tr>
+<tr data-search="315 mantis 螳螂"><td class="dataset-id">315</td><td lang="en">mantis</td><td>螳螂</td></tr>
+<tr data-search="316 cicada 蟬"><td class="dataset-id">316</td><td lang="en">cicada</td><td>蟬</td></tr>
+<tr data-search="317 leafhopper 葉蟬"><td class="dataset-id">317</td><td lang="en">leafhopper</td><td>葉蟬</td></tr>
+<tr data-search="318 lacewing 草蜻蛉"><td class="dataset-id">318</td><td lang="en">lacewing</td><td>草蜻蛉</td></tr>
+<tr data-search="319 dragonfly 蜻蜓"><td class="dataset-id">319</td><td lang="en">dragonfly</td><td>蜻蜓</td></tr>
+<tr data-search="320 damselfly 豆娘"><td class="dataset-id">320</td><td lang="en">damselfly</td><td>豆娘</td></tr>
+<tr data-search="321 red admiral 優紅蛺蝶"><td class="dataset-id">321</td><td lang="en">red admiral</td><td>優紅蛺蝶</td></tr>
+<tr data-search="322 ringlet 小環蝴蝶"><td class="dataset-id">322</td><td lang="en">ringlet</td><td>小環蝴蝶</td></tr>
+<tr data-search="323 monarch butterfly 帝王蝴蝶"><td class="dataset-id">323</td><td lang="en">monarch butterfly</td><td>帝王蝴蝶</td></tr>
+<tr data-search="324 small white 菜粉蝶"><td class="dataset-id">324</td><td lang="en">small white</td><td>菜粉蝶</td></tr>
+<tr data-search="325 sulphur butterfly 粉蝶"><td class="dataset-id">325</td><td lang="en">sulphur butterfly</td><td>粉蝶</td></tr>
+<tr data-search="326 gossamer-winged butterfly 灰蝶"><td class="dataset-id">326</td><td lang="en">gossamer-winged butterfly</td><td>灰蝶</td></tr>
+<tr data-search="327 starfish 海星"><td class="dataset-id">327</td><td lang="en">starfish</td><td>海星</td></tr>
+<tr data-search="328 sea urchin 海膽"><td class="dataset-id">328</td><td lang="en">sea urchin</td><td>海膽</td></tr>
+<tr data-search="329 sea cucumber 海參"><td class="dataset-id">329</td><td lang="en">sea cucumber</td><td>海參</td></tr>
+<tr data-search="330 cottontail rabbit 棉尾兔"><td class="dataset-id">330</td><td lang="en">cottontail rabbit</td><td>棉尾兔</td></tr>
+<tr data-search="331 hare 野兔"><td class="dataset-id">331</td><td lang="en">hare</td><td>野兔</td></tr>
+<tr data-search="332 angora rabbit 安哥拉兔"><td class="dataset-id">332</td><td lang="en">Angora rabbit</td><td>安哥拉兔</td></tr>
+<tr data-search="333 hamster 倉鼠"><td class="dataset-id">333</td><td lang="en">hamster</td><td>倉鼠</td></tr>
+<tr data-search="334 porcupine 刺蝟"><td class="dataset-id">334</td><td lang="en">porcupine</td><td>刺蝟</td></tr>
+<tr data-search="335 fox squirrel 狐松鼠"><td class="dataset-id">335</td><td lang="en">fox squirrel</td><td>狐松鼠</td></tr>
+<tr data-search="336 marmot 土撥鼠"><td class="dataset-id">336</td><td lang="en">marmot</td><td>土撥鼠</td></tr>
+<tr data-search="337 beaver 海狸"><td class="dataset-id">337</td><td lang="en">beaver</td><td>海狸</td></tr>
+<tr data-search="338 guinea pig 豚鼠"><td class="dataset-id">338</td><td lang="en">guinea pig</td><td>豚鼠</td></tr>
+<tr data-search="339 common sorrel 栗色馬"><td class="dataset-id">339</td><td lang="en">common sorrel</td><td>栗色馬</td></tr>
+<tr data-search="340 zebra 斑馬"><td class="dataset-id">340</td><td lang="en">zebra</td><td>斑馬</td></tr>
+<tr data-search="341 pig 豬"><td class="dataset-id">341</td><td lang="en">pig</td><td>豬</td></tr>
+<tr data-search="342 wild boar 野豬"><td class="dataset-id">342</td><td lang="en">wild boar</td><td>野豬</td></tr>
+<tr data-search="343 warthog 疣豬"><td class="dataset-id">343</td><td lang="en">warthog</td><td>疣豬</td></tr>
+<tr data-search="344 hippopotamus 河馬"><td class="dataset-id">344</td><td lang="en">hippopotamus</td><td>河馬</td></tr>
+<tr data-search="345 ox 公牛"><td class="dataset-id">345</td><td lang="en">ox</td><td>公牛</td></tr>
+<tr data-search="346 water buffalo 水牛"><td class="dataset-id">346</td><td lang="en">water buffalo</td><td>水牛</td></tr>
+<tr data-search="347 bison 美洲野牛"><td class="dataset-id">347</td><td lang="en">bison</td><td>美洲野牛</td></tr>
+<tr data-search="348 ram 公羊"><td class="dataset-id">348</td><td lang="en">ram</td><td>公羊</td></tr>
+<tr data-search="349 bighorn sheep 大角羊"><td class="dataset-id">349</td><td lang="en">bighorn sheep</td><td>大角羊</td></tr>
+<tr data-search="350 alpine ibex 阿爾卑斯羱羊"><td class="dataset-id">350</td><td lang="en">Alpine ibex</td><td>阿爾卑斯羱羊</td></tr>
+<tr data-search="351 hartebeest 披紅狷羚"><td class="dataset-id">351</td><td lang="en">hartebeest</td><td>披紅狷羚</td></tr>
+<tr data-search="352 impala 高角羚"><td class="dataset-id">352</td><td lang="en">impala</td><td>高角羚</td></tr>
+<tr data-search="353 gazelle 瞪羚"><td class="dataset-id">353</td><td lang="en">gazelle</td><td>瞪羚</td></tr>
+<tr data-search="354 dromedary 阿拉伯單峰駱駝"><td class="dataset-id">354</td><td lang="en">dromedary</td><td>阿拉伯單峰駱駝</td></tr>
+<tr data-search="355 llama 大羊駝"><td class="dataset-id">355</td><td lang="en">llama</td><td>大羊駝</td></tr>
+<tr data-search="356 weasel 黃鼠狼"><td class="dataset-id">356</td><td lang="en">weasel</td><td>黃鼠狼</td></tr>
+<tr data-search="357 mink 水貂"><td class="dataset-id">357</td><td lang="en">mink</td><td>水貂</td></tr>
+<tr data-search="358 european polecat 歐洲臭鼬"><td class="dataset-id">358</td><td lang="en">European polecat</td><td>歐洲臭鼬</td></tr>
+<tr data-search="359 black-footed ferret 黑足鼬"><td class="dataset-id">359</td><td lang="en">black-footed ferret</td><td>黑足鼬</td></tr>
+<tr data-search="360 otter 水獺"><td class="dataset-id">360</td><td lang="en">otter</td><td>水獺</td></tr>
+<tr data-search="361 skunk 臭鼬"><td class="dataset-id">361</td><td lang="en">skunk</td><td>臭鼬</td></tr>
+<tr data-search="362 badger 獾"><td class="dataset-id">362</td><td lang="en">badger</td><td>獾</td></tr>
+<tr data-search="363 armadillo 犰狳"><td class="dataset-id">363</td><td lang="en">armadillo</td><td>犰狳</td></tr>
+<tr data-search="364 three-toed sloth 三趾樹懶"><td class="dataset-id">364</td><td lang="en">three-toed sloth</td><td>三趾樹懶</td></tr>
+<tr data-search="365 orangutan 紅毛猩猩"><td class="dataset-id">365</td><td lang="en">orangutan</td><td>紅毛猩猩</td></tr>
+<tr data-search="366 gorilla 大猩猩"><td class="dataset-id">366</td><td lang="en">gorilla</td><td>大猩猩</td></tr>
+<tr data-search="367 chimpanzee 黑猩猩"><td class="dataset-id">367</td><td lang="en">chimpanzee</td><td>黑猩猩</td></tr>
+<tr data-search="368 gibbon 長臂猿"><td class="dataset-id">368</td><td lang="en">gibbon</td><td>長臂猿</td></tr>
+<tr data-search="369 siamang 合趾猿長臂猿"><td class="dataset-id">369</td><td lang="en">siamang</td><td>合趾猿長臂猿</td></tr>
+<tr data-search="370 guenon 長尾猴"><td class="dataset-id">370</td><td lang="en">guenon</td><td>長尾猴</td></tr>
+<tr data-search="371 patas monkey 赤猴"><td class="dataset-id">371</td><td lang="en">patas monkey</td><td>赤猴</td></tr>
+<tr data-search="372 baboon 狒狒"><td class="dataset-id">372</td><td lang="en">baboon</td><td>狒狒</td></tr>
+<tr data-search="373 macaque 獼猴"><td class="dataset-id">373</td><td lang="en">macaque</td><td>獼猴</td></tr>
+<tr data-search="374 langur 黑葉猴"><td class="dataset-id">374</td><td lang="en">langur</td><td>黑葉猴</td></tr>
+<tr data-search="375 black-and-white colobus 東非黑白疣猴"><td class="dataset-id">375</td><td lang="en">black-and-white colobus</td><td>東非黑白疣猴</td></tr>
+<tr data-search="376 proboscis monkey 長鼻猴"><td class="dataset-id">376</td><td lang="en">proboscis monkey</td><td>長鼻猴</td></tr>
+<tr data-search="377 marmoset 狨猴"><td class="dataset-id">377</td><td lang="en">marmoset</td><td>狨猴</td></tr>
+<tr data-search="378 white-headed capuchin 白頭捲尾猴"><td class="dataset-id">378</td><td lang="en">white-headed capuchin</td><td>白頭捲尾猴</td></tr>
+<tr data-search="379 howler monkey 吼猴"><td class="dataset-id">379</td><td lang="en">howler monkey</td><td>吼猴</td></tr>
+<tr data-search="380 titi 伶猴"><td class="dataset-id">380</td><td lang="en">titi</td><td>伶猴</td></tr>
+<tr data-search="381 geoffroy's spider monkey 蜘蛛猴"><td class="dataset-id">381</td><td lang="en">Geoffroy's spider monkey</td><td>蜘蛛猴</td></tr>
+<tr data-search="382 common squirrel monkey 松鼠猴"><td class="dataset-id">382</td><td lang="en">common squirrel monkey</td><td>松鼠猴</td></tr>
+<tr data-search="383 ring-tailed lemur 馬達加斯加環尾狐猴"><td class="dataset-id">383</td><td lang="en">ring-tailed lemur</td><td>馬達加斯加環尾狐猴</td></tr>
+<tr data-search="384 indri 大狐猴"><td class="dataset-id">384</td><td lang="en">indri</td><td>大狐猴</td></tr>
+<tr data-search="385 asian elephant 亞洲象"><td class="dataset-id">385</td><td lang="en">Asian elephant</td><td>亞洲象</td></tr>
+<tr data-search="386 african bush elephant 非洲草原象"><td class="dataset-id">386</td><td lang="en">African bush elephant</td><td>非洲草原象</td></tr>
+<tr data-search="387 red panda 小熊貓"><td class="dataset-id">387</td><td lang="en">red panda</td><td>小熊貓</td></tr>
+<tr data-search="388 giant panda 大熊貓"><td class="dataset-id">388</td><td lang="en">giant panda</td><td>大熊貓</td></tr>
+<tr data-search="389 snoek 杖魚"><td class="dataset-id">389</td><td lang="en">snoek</td><td>杖魚</td></tr>
+<tr data-search="390 eel 鰻魚"><td class="dataset-id">390</td><td lang="en">eel</td><td>鰻魚</td></tr>
+<tr data-search="391 coho salmon 銀鮭"><td class="dataset-id">391</td><td lang="en">coho salmon</td><td>銀鮭</td></tr>
+<tr data-search="392 rock beauty 石美人"><td class="dataset-id">392</td><td lang="en">rock beauty</td><td>石美人</td></tr>
+<tr data-search="393 clownfish 小丑魚"><td class="dataset-id">393</td><td lang="en">clownfish</td><td>小丑魚</td></tr>
+<tr data-search="394 sturgeon 鱘魚"><td class="dataset-id">394</td><td lang="en">sturgeon</td><td>鱘魚</td></tr>
+<tr data-search="395 garfish 雀鱔"><td class="dataset-id">395</td><td lang="en">garfish</td><td>雀鱔</td></tr>
+<tr data-search="396 lionfish 獅子魚"><td class="dataset-id">396</td><td lang="en">lionfish</td><td>獅子魚</td></tr>
+<tr data-search="397 pufferfish 河豚"><td class="dataset-id">397</td><td lang="en">pufferfish</td><td>河豚</td></tr>
+<tr data-search="398 abacus 算盤"><td class="dataset-id">398</td><td lang="en">abacus</td><td>算盤</td></tr>
+<tr data-search="399 abaya 長袍"><td class="dataset-id">399</td><td lang="en">abaya</td><td>長袍</td></tr>
+<tr data-search="400 academic gown 學位袍"><td class="dataset-id">400</td><td lang="en">academic gown</td><td>學位袍</td></tr>
+<tr data-search="401 accordion 手風琴"><td class="dataset-id">401</td><td lang="en">accordion</td><td>手風琴</td></tr>
+<tr data-search="402 acoustic guitar 原聲吉他"><td class="dataset-id">402</td><td lang="en">acoustic guitar</td><td>原聲吉他</td></tr>
+<tr data-search="403 aircraft carrier 航空母艦"><td class="dataset-id">403</td><td lang="en">aircraft carrier</td><td>航空母艦</td></tr>
+<tr data-search="404 airliner 客機"><td class="dataset-id">404</td><td lang="en">airliner</td><td>客機</td></tr>
+<tr data-search="405 airship 飛艇"><td class="dataset-id">405</td><td lang="en">airship</td><td>飛艇</td></tr>
+<tr data-search="406 altar 祭壇"><td class="dataset-id">406</td><td lang="en">altar</td><td>祭壇</td></tr>
+<tr data-search="407 ambulance 救護車"><td class="dataset-id">407</td><td lang="en">ambulance</td><td>救護車</td></tr>
+<tr data-search="408 amphibious vehicle 水陸兩用車"><td class="dataset-id">408</td><td lang="en">amphibious vehicle</td><td>水陸兩用車</td></tr>
+<tr data-search="409 analog clock 模擬時鐘"><td class="dataset-id">409</td><td lang="en">analog clock</td><td>模擬時鐘</td></tr>
+<tr data-search="410 apiary 蜂房"><td class="dataset-id">410</td><td lang="en">apiary</td><td>蜂房</td></tr>
+<tr data-search="411 apron 圍裙"><td class="dataset-id">411</td><td lang="en">apron</td><td>圍裙</td></tr>
+<tr data-search="412 waste container 垃圾桶"><td class="dataset-id">412</td><td lang="en">waste container</td><td>垃圾桶</td></tr>
+<tr data-search="413 assault rifle 攻擊步槍"><td class="dataset-id">413</td><td lang="en">assault rifle</td><td>攻擊步槍</td></tr>
+<tr data-search="414 backpack 背包"><td class="dataset-id">414</td><td lang="en">backpack</td><td>背包</td></tr>
+<tr data-search="415 bakery 麵包店"><td class="dataset-id">415</td><td lang="en">bakery</td><td>麵包店</td></tr>
+<tr data-search="416 balance beam 平衡木"><td class="dataset-id">416</td><td lang="en">balance beam</td><td>平衡木</td></tr>
+<tr data-search="417 balloon 氣球"><td class="dataset-id">417</td><td lang="en">balloon</td><td>氣球</td></tr>
+<tr data-search="418 ballpoint pen 圓珠筆"><td class="dataset-id">418</td><td lang="en">ballpoint pen</td><td>圓珠筆</td></tr>
+<tr data-search="419 band-aid 創可貼"><td class="dataset-id">419</td><td lang="en">Band-Aid</td><td>創可貼</td></tr>
+<tr data-search="420 banjo 班卓琴"><td class="dataset-id">420</td><td lang="en">banjo</td><td>班卓琴</td></tr>
+<tr data-search="421 baluster 欄杆"><td class="dataset-id">421</td><td lang="en">baluster</td><td>欄杆</td></tr>
+<tr data-search="422 barbell 槓鈴"><td class="dataset-id">422</td><td lang="en">barbell</td><td>槓鈴</td></tr>
+<tr data-search="423 barber chair 理髮椅"><td class="dataset-id">423</td><td lang="en">barber chair</td><td>理髮椅</td></tr>
+<tr data-search="424 barbershop 理髮店"><td class="dataset-id">424</td><td lang="en">barbershop</td><td>理髮店</td></tr>
+<tr data-search="425 barn 穀倉"><td class="dataset-id">425</td><td lang="en">barn</td><td>穀倉</td></tr>
+<tr data-search="426 barometer 晴雨表"><td class="dataset-id">426</td><td lang="en">barometer</td><td>晴雨表</td></tr>
+<tr data-search="427 barrel 桶"><td class="dataset-id">427</td><td lang="en">barrel</td><td>桶</td></tr>
+<tr data-search="428 wheelbarrow 手推車"><td class="dataset-id">428</td><td lang="en">wheelbarrow</td><td>手推車</td></tr>
+<tr data-search="429 baseball 棒球"><td class="dataset-id">429</td><td lang="en">baseball</td><td>棒球</td></tr>
+<tr data-search="430 basketball 籃球"><td class="dataset-id">430</td><td lang="en">basketball</td><td>籃球</td></tr>
+<tr data-search="431 bassinet 嬰兒床"><td class="dataset-id">431</td><td lang="en">bassinet</td><td>嬰兒床</td></tr>
+<tr data-search="432 bassoon 巴松管"><td class="dataset-id">432</td><td lang="en">bassoon</td><td>巴松管</td></tr>
+<tr data-search="433 swimming cap 游泳帽"><td class="dataset-id">433</td><td lang="en">swimming cap</td><td>游泳帽</td></tr>
+<tr data-search="434 bath towel 沐浴毛巾"><td class="dataset-id">434</td><td lang="en">bath towel</td><td>沐浴毛巾</td></tr>
+<tr data-search="435 bathtub 浴缸"><td class="dataset-id">435</td><td lang="en">bathtub</td><td>浴缸</td></tr>
+<tr data-search="436 station wagon 旅行車"><td class="dataset-id">436</td><td lang="en">station wagon</td><td>旅行車</td></tr>
+<tr data-search="437 lighthouse 燈塔"><td class="dataset-id">437</td><td lang="en">lighthouse</td><td>燈塔</td></tr>
+<tr data-search="438 beaker 燒杯"><td class="dataset-id">438</td><td lang="en">beaker</td><td>燒杯</td></tr>
+<tr data-search="439 military cap 軍帽"><td class="dataset-id">439</td><td lang="en">military cap</td><td>軍帽</td></tr>
+<tr data-search="440 beer bottle 啤酒瓶"><td class="dataset-id">440</td><td lang="en">beer bottle</td><td>啤酒瓶</td></tr>
+<tr data-search="441 beer glass 啤酒杯"><td class="dataset-id">441</td><td lang="en">beer glass</td><td>啤酒杯</td></tr>
+<tr data-search="442 bell-cot 鐘塔"><td class="dataset-id">442</td><td lang="en">bell-cot</td><td>鐘塔</td></tr>
+<tr data-search="443 bib 口水兜"><td class="dataset-id">443</td><td lang="en">bib</td><td>口水兜</td></tr>
+<tr data-search="444 tandem bicycle 雙人騎腳踏車"><td class="dataset-id">444</td><td lang="en">tandem bicycle</td><td>雙人騎腳踏車</td></tr>
+<tr data-search="445 bikini 比基尼"><td class="dataset-id">445</td><td lang="en">bikini</td><td>比基尼</td></tr>
+<tr data-search="446 ring binder 活頁夾"><td class="dataset-id">446</td><td lang="en">ring binder</td><td>活頁夾</td></tr>
+<tr data-search="447 binoculars 雙筒望遠鏡"><td class="dataset-id">447</td><td lang="en">binoculars</td><td>雙筒望遠鏡</td></tr>
+<tr data-search="448 birdhouse 鳥舍"><td class="dataset-id">448</td><td lang="en">birdhouse</td><td>鳥舍</td></tr>
+<tr data-search="449 boathouse 船庫"><td class="dataset-id">449</td><td lang="en">boathouse</td><td>船庫</td></tr>
+<tr data-search="450 bobsleigh 雙人雪橇"><td class="dataset-id">450</td><td lang="en">bobsleigh</td><td>雙人雪橇</td></tr>
+<tr data-search="451 bolo tie 飾釦式領帶"><td class="dataset-id">451</td><td lang="en">bolo tie</td><td>飾釦式領帶</td></tr>
+<tr data-search="452 poke bonnet 闊邊女帽"><td class="dataset-id">452</td><td lang="en">poke bonnet</td><td>闊邊女帽</td></tr>
+<tr data-search="453 bookcase 書櫥"><td class="dataset-id">453</td><td lang="en">bookcase</td><td>書櫥</td></tr>
+<tr data-search="454 bookstore 書店"><td class="dataset-id">454</td><td lang="en">bookstore</td><td>書店</td></tr>
+<tr data-search="455 bottle cap 瓶蓋"><td class="dataset-id">455</td><td lang="en">bottle cap</td><td>瓶蓋</td></tr>
+<tr data-search="456 bow 弓箭"><td class="dataset-id">456</td><td lang="en">bow</td><td>弓箭</td></tr>
+<tr data-search="457 bow tie 蝴蝶結領結"><td class="dataset-id">457</td><td lang="en">bow tie</td><td>蝴蝶結領結</td></tr>
+<tr data-search="458 brass 銅製牌位"><td class="dataset-id">458</td><td lang="en">brass</td><td>銅製牌位</td></tr>
+<tr data-search="459 bra 胸罩"><td class="dataset-id">459</td><td lang="en">bra</td><td>胸罩</td></tr>
+<tr data-search="460 breakwater 防波堤"><td class="dataset-id">460</td><td lang="en">breakwater</td><td>防波堤</td></tr>
+<tr data-search="461 breastplate 鎧甲"><td class="dataset-id">461</td><td lang="en">breastplate</td><td>鎧甲</td></tr>
+<tr data-search="462 broom 掃帚"><td class="dataset-id">462</td><td lang="en">broom</td><td>掃帚</td></tr>
+<tr data-search="463 bucket 水桶"><td class="dataset-id">463</td><td lang="en">bucket</td><td>水桶</td></tr>
+<tr data-search="464 buckle 搭扣"><td class="dataset-id">464</td><td lang="en">buckle</td><td>搭扣</td></tr>
+<tr data-search="465 bulletproof vest 防彈背心"><td class="dataset-id">465</td><td lang="en">bulletproof vest</td><td>防彈背心</td></tr>
+<tr data-search="466 high-speed train 高鐵"><td class="dataset-id">466</td><td lang="en">high-speed train</td><td>高鐵</td></tr>
+<tr data-search="467 butcher shop 肉鋪"><td class="dataset-id">467</td><td lang="en">butcher shop</td><td>肉鋪</td></tr>
+<tr data-search="468 taxicab 計程車"><td class="dataset-id">468</td><td lang="en">taxicab</td><td>計程車</td></tr>
+<tr data-search="469 cauldron 大鍋"><td class="dataset-id">469</td><td lang="en">cauldron</td><td>大鍋</td></tr>
+<tr data-search="470 candle 蠟燭"><td class="dataset-id">470</td><td lang="en">candle</td><td>蠟燭</td></tr>
+<tr data-search="471 cannon 大炮"><td class="dataset-id">471</td><td lang="en">cannon</td><td>大炮</td></tr>
+<tr data-search="472 canoe 獨木舟"><td class="dataset-id">472</td><td lang="en">canoe</td><td>獨木舟</td></tr>
+<tr data-search="473 can opener 開瓶器"><td class="dataset-id">473</td><td lang="en">can opener</td><td>開瓶器</td></tr>
+<tr data-search="474 cardigan 開衫"><td class="dataset-id">474</td><td lang="en">cardigan</td><td>開衫</td></tr>
+<tr data-search="475 car mirror 車鏡"><td class="dataset-id">475</td><td lang="en">car mirror</td><td>車鏡</td></tr>
+<tr data-search="476 carousel 旋轉木馬"><td class="dataset-id">476</td><td lang="en">carousel</td><td>旋轉木馬</td></tr>
+<tr data-search="477 tool kit 工具箱"><td class="dataset-id">477</td><td lang="en">tool kit</td><td>工具箱</td></tr>
+<tr data-search="478 carton 紙箱"><td class="dataset-id">478</td><td lang="en">carton</td><td>紙箱</td></tr>
+<tr data-search="479 car wheel 車輪"><td class="dataset-id">479</td><td lang="en">car wheel</td><td>車輪</td></tr>
+<tr data-search="480 automated teller machine 取款機"><td class="dataset-id">480</td><td lang="en">automated teller machine</td><td>取款機</td></tr>
+<tr data-search="481 cassette 錄音帶"><td class="dataset-id">481</td><td lang="en">cassette</td><td>錄音帶</td></tr>
+<tr data-search="482 cassette player 卡帶播放器"><td class="dataset-id">482</td><td lang="en">cassette player</td><td>卡帶播放器</td></tr>
+<tr data-search="483 castle 城堡"><td class="dataset-id">483</td><td lang="en">castle</td><td>城堡</td></tr>
+<tr data-search="484 catamaran 雙體船"><td class="dataset-id">484</td><td lang="en">catamaran</td><td>雙體船</td></tr>
+<tr data-search="485 cd player cd播放器"><td class="dataset-id">485</td><td lang="en">CD player</td><td>CD播放器</td></tr>
+<tr data-search="486 cello 大提琴"><td class="dataset-id">486</td><td lang="en">cello</td><td>大提琴</td></tr>
+<tr data-search="487 mobile phone 手機"><td class="dataset-id">487</td><td lang="en">mobile phone</td><td>手機</td></tr>
+<tr data-search="488 chain 鐵鏈"><td class="dataset-id">488</td><td lang="en">chain</td><td>鐵鏈</td></tr>
+<tr data-search="489 chain-link fence 鐵絲網"><td class="dataset-id">489</td><td lang="en">chain-link fence</td><td>鐵絲網</td></tr>
+<tr data-search="490 chain mail 鎖子甲"><td class="dataset-id">490</td><td lang="en">chain mail</td><td>鎖子甲</td></tr>
+<tr data-search="491 chainsaw 鏈鋸"><td class="dataset-id">491</td><td lang="en">chainsaw</td><td>鏈鋸</td></tr>
+<tr data-search="492 chest 儲物櫃"><td class="dataset-id">492</td><td lang="en">chest</td><td>儲物櫃</td></tr>
+<tr data-search="493 chiffonier 小衣櫥"><td class="dataset-id">493</td><td lang="en">chiffonier</td><td>小衣櫥</td></tr>
+<tr data-search="494 chime 風鈴"><td class="dataset-id">494</td><td lang="en">chime</td><td>風鈴</td></tr>
+<tr data-search="495 china cabinet 櫥櫃"><td class="dataset-id">495</td><td lang="en">china cabinet</td><td>櫥櫃</td></tr>
+<tr data-search="496 christmas stocking 聖誕襪"><td class="dataset-id">496</td><td lang="en">Christmas stocking</td><td>聖誕襪</td></tr>
+<tr data-search="497 church 教堂"><td class="dataset-id">497</td><td lang="en">church</td><td>教堂</td></tr>
+<tr data-search="498 movie theater 電影院"><td class="dataset-id">498</td><td lang="en">movie theater</td><td>電影院</td></tr>
+<tr data-search="499 cleaver 切肉刀"><td class="dataset-id">499</td><td lang="en">cleaver</td><td>切肉刀</td></tr>
+<tr data-search="500 cliff dwelling 懸崖屋"><td class="dataset-id">500</td><td lang="en">cliff dwelling</td><td>懸崖屋</td></tr>
+<tr data-search="501 cloak 斗篷"><td class="dataset-id">501</td><td lang="en">cloak</td><td>斗篷</td></tr>
+<tr data-search="502 clogs 木屐"><td class="dataset-id">502</td><td lang="en">clogs</td><td>木屐</td></tr>
+<tr data-search="503 cocktail shaker 雞尾酒調酒器"><td class="dataset-id">503</td><td lang="en">cocktail shaker</td><td>雞尾酒調酒器</td></tr>
+<tr data-search="504 coffee mug 咖啡杯"><td class="dataset-id">504</td><td lang="en">coffee mug</td><td>咖啡杯</td></tr>
+<tr data-search="505 coffeemaker 咖啡機"><td class="dataset-id">505</td><td lang="en">coffeemaker</td><td>咖啡機</td></tr>
+<tr data-search="506 coil 線圈"><td class="dataset-id">506</td><td lang="en">coil</td><td>線圈</td></tr>
+<tr data-search="507 combination lock 組合鎖"><td class="dataset-id">507</td><td lang="en">combination lock</td><td>組合鎖</td></tr>
+<tr data-search="508 computer keyboard 電腦鍵盤"><td class="dataset-id">508</td><td lang="en">computer keyboard</td><td>電腦鍵盤</td></tr>
+<tr data-search="509 confectionery store 糖果店"><td class="dataset-id">509</td><td lang="en">confectionery store</td><td>糖果店</td></tr>
+<tr data-search="510 container ship 集裝箱船"><td class="dataset-id">510</td><td lang="en">container ship</td><td>集裝箱船</td></tr>
+<tr data-search="511 convertible 敞篷車"><td class="dataset-id">511</td><td lang="en">convertible</td><td>敞篷車</td></tr>
+<tr data-search="512 corkscrew 瓶塞鑽"><td class="dataset-id">512</td><td lang="en">corkscrew</td><td>瓶塞鑽</td></tr>
+<tr data-search="513 cornet 短號"><td class="dataset-id">513</td><td lang="en">cornet</td><td>短號</td></tr>
+<tr data-search="514 cowboy boot 牛仔靴"><td class="dataset-id">514</td><td lang="en">cowboy boot</td><td>牛仔靴</td></tr>
+<tr data-search="515 cowboy hat 牛仔帽"><td class="dataset-id">515</td><td lang="en">cowboy hat</td><td>牛仔帽</td></tr>
+<tr data-search="516 cradle 搖籃"><td class="dataset-id">516</td><td lang="en">cradle</td><td>搖籃</td></tr>
+<tr data-search="517 crane (machine) 起重機"><td class="dataset-id">517</td><td lang="en">crane (machine)</td><td>起重機</td></tr>
+<tr data-search="518 crash helmet 安全帽"><td class="dataset-id">518</td><td lang="en">crash helmet</td><td>安全帽</td></tr>
+<tr data-search="519 crate 板條箱"><td class="dataset-id">519</td><td lang="en">crate</td><td>板條箱</td></tr>
+<tr data-search="520 infant bed 小兒床"><td class="dataset-id">520</td><td lang="en">infant bed</td><td>小兒床</td></tr>
+<tr data-search="521 crock pot 砂鍋"><td class="dataset-id">521</td><td lang="en">Crock Pot</td><td>砂鍋</td></tr>
+<tr data-search="522 croquet ball 槌球"><td class="dataset-id">522</td><td lang="en">croquet ball</td><td>槌球</td></tr>
+<tr data-search="523 crutch 柺杖"><td class="dataset-id">523</td><td lang="en">crutch</td><td>柺杖</td></tr>
+<tr data-search="524 cuirass 胸甲"><td class="dataset-id">524</td><td lang="en">cuirass</td><td>胸甲</td></tr>
+<tr data-search="525 dam 大壩"><td class="dataset-id">525</td><td lang="en">dam</td><td>大壩</td></tr>
+<tr data-search="526 desk 書桌"><td class="dataset-id">526</td><td lang="en">desk</td><td>書桌</td></tr>
+<tr data-search="527 desktop computer 臺式電腦"><td class="dataset-id">527</td><td lang="en">desktop computer</td><td>臺式電腦</td></tr>
+<tr data-search="528 rotary dial telephone 有線電話"><td class="dataset-id">528</td><td lang="en">rotary dial telephone</td><td>有線電話</td></tr>
+<tr data-search="529 diaper 尿布"><td class="dataset-id">529</td><td lang="en">diaper</td><td>尿布</td></tr>
+<tr data-search="530 digital clock 數字時鐘"><td class="dataset-id">530</td><td lang="en">digital clock</td><td>數字時鐘</td></tr>
+<tr data-search="531 digital watch 數字手錶"><td class="dataset-id">531</td><td lang="en">digital watch</td><td>數字手錶</td></tr>
+<tr data-search="532 dining table 餐桌"><td class="dataset-id">532</td><td lang="en">dining table</td><td>餐桌</td></tr>
+<tr data-search="533 dishcloth 抹布"><td class="dataset-id">533</td><td lang="en">dishcloth</td><td>抹布</td></tr>
+<tr data-search="534 dishwasher 洗碗機"><td class="dataset-id">534</td><td lang="en">dishwasher</td><td>洗碗機</td></tr>
+<tr data-search="535 disc brake 盤式制動器"><td class="dataset-id">535</td><td lang="en">disc brake</td><td>盤式制動器</td></tr>
+<tr data-search="536 dock 碼頭"><td class="dataset-id">536</td><td lang="en">dock</td><td>碼頭</td></tr>
+<tr data-search="537 dog sled 狗拉雪橇"><td class="dataset-id">537</td><td lang="en">dog sled</td><td>狗拉雪橇</td></tr>
+<tr data-search="538 dome 圓頂"><td class="dataset-id">538</td><td lang="en">dome</td><td>圓頂</td></tr>
+<tr data-search="539 doormat 門墊"><td class="dataset-id">539</td><td lang="en">doormat</td><td>門墊</td></tr>
+<tr data-search="540 drilling rig 鑽井平臺"><td class="dataset-id">540</td><td lang="en">drilling rig</td><td>鑽井平臺</td></tr>
+<tr data-search="541 drum 鼓"><td class="dataset-id">541</td><td lang="en">drum</td><td>鼓</td></tr>
+<tr data-search="542 drumstick 鼓槌"><td class="dataset-id">542</td><td lang="en">drumstick</td><td>鼓槌</td></tr>
+<tr data-search="543 dumbbell 啞鈴"><td class="dataset-id">543</td><td lang="en">dumbbell</td><td>啞鈴</td></tr>
+<tr data-search="544 dutch oven 荷蘭鍋"><td class="dataset-id">544</td><td lang="en">Dutch oven</td><td>荷蘭鍋</td></tr>
+<tr data-search="545 electric fan 電風扇"><td class="dataset-id">545</td><td lang="en">electric fan</td><td>電風扇</td></tr>
+<tr data-search="546 electric guitar 電吉他"><td class="dataset-id">546</td><td lang="en">electric guitar</td><td>電吉他</td></tr>
+<tr data-search="547 electric locomotive 電力機車"><td class="dataset-id">547</td><td lang="en">electric locomotive</td><td>電力機車</td></tr>
+<tr data-search="548 entertainment center 組合電視櫃"><td class="dataset-id">548</td><td lang="en">entertainment center</td><td>組合電視櫃</td></tr>
+<tr data-search="549 envelope 信封"><td class="dataset-id">549</td><td lang="en">envelope</td><td>信封</td></tr>
+<tr data-search="550 espresso machine 濃縮咖啡機"><td class="dataset-id">550</td><td lang="en">espresso machine</td><td>濃縮咖啡機</td></tr>
+<tr data-search="551 face powder 撲面粉"><td class="dataset-id">551</td><td lang="en">face powder</td><td>撲面粉</td></tr>
+<tr data-search="552 feather boa 女用長圍巾"><td class="dataset-id">552</td><td lang="en">feather boa</td><td>女用長圍巾</td></tr>
+<tr data-search="553 filing cabinet 檔案櫃"><td class="dataset-id">553</td><td lang="en">filing cabinet</td><td>檔案櫃</td></tr>
+<tr data-search="554 fireboat 消防船"><td class="dataset-id">554</td><td lang="en">fireboat</td><td>消防船</td></tr>
+<tr data-search="555 fire engine 消防車"><td class="dataset-id">555</td><td lang="en">fire engine</td><td>消防車</td></tr>
+<tr data-search="556 fire screen sheet 火爐欄"><td class="dataset-id">556</td><td lang="en">fire screen sheet</td><td>火爐欄</td></tr>
+<tr data-search="557 flagpole 旗杆"><td class="dataset-id">557</td><td lang="en">flagpole</td><td>旗杆</td></tr>
+<tr data-search="558 flute 長笛"><td class="dataset-id">558</td><td lang="en">flute</td><td>長笛</td></tr>
+<tr data-search="559 folding chair 摺疊椅"><td class="dataset-id">559</td><td lang="en">folding chair</td><td>摺疊椅</td></tr>
+<tr data-search="560 football helmet 橄欖球頭盔"><td class="dataset-id">560</td><td lang="en">football helmet</td><td>橄欖球頭盔</td></tr>
+<tr data-search="561 forklift 叉車"><td class="dataset-id">561</td><td lang="en">forklift</td><td>叉車</td></tr>
+<tr data-search="562 fountain 噴泉"><td class="dataset-id">562</td><td lang="en">fountain</td><td>噴泉</td></tr>
+<tr data-search="563 fountain pen 鋼筆"><td class="dataset-id">563</td><td lang="en">fountain pen</td><td>鋼筆</td></tr>
+<tr data-search="564 four-poster bed 四帷柱床"><td class="dataset-id">564</td><td lang="en">four-poster bed</td><td>四帷柱床</td></tr>
+<tr data-search="565 freight car 運貨車廂"><td class="dataset-id">565</td><td lang="en">freight car</td><td>運貨車廂</td></tr>
+<tr data-search="566 french horn 圓號"><td class="dataset-id">566</td><td lang="en">French horn</td><td>圓號</td></tr>
+<tr data-search="567 frying pan 煎鍋"><td class="dataset-id">567</td><td lang="en">frying pan</td><td>煎鍋</td></tr>
+<tr data-search="568 fur coat 毛皮大衣"><td class="dataset-id">568</td><td lang="en">fur coat</td><td>毛皮大衣</td></tr>
+<tr data-search="569 garbage truck 垃圾車"><td class="dataset-id">569</td><td lang="en">garbage truck</td><td>垃圾車</td></tr>
+<tr data-search="570 gas mask 防毒面具"><td class="dataset-id">570</td><td lang="en">gas mask</td><td>防毒面具</td></tr>
+<tr data-search="571 gas pump 汽油泵"><td class="dataset-id">571</td><td lang="en">gas pump</td><td>汽油泵</td></tr>
+<tr data-search="572 goblet 高腳杯"><td class="dataset-id">572</td><td lang="en">goblet</td><td>高腳杯</td></tr>
+<tr data-search="573 go-kart 卡丁車"><td class="dataset-id">573</td><td lang="en">go-kart</td><td>卡丁車</td></tr>
+<tr data-search="574 golf ball 高爾夫球"><td class="dataset-id">574</td><td lang="en">golf ball</td><td>高爾夫球</td></tr>
+<tr data-search="575 golf cart 高爾夫球車"><td class="dataset-id">575</td><td lang="en">golf cart</td><td>高爾夫球車</td></tr>
+<tr data-search="576 gondola 纜車"><td class="dataset-id">576</td><td lang="en">gondola</td><td>纜車</td></tr>
+<tr data-search="577 gong 鑼"><td class="dataset-id">577</td><td lang="en">gong</td><td>鑼</td></tr>
+<tr data-search="578 gown 禮服"><td class="dataset-id">578</td><td lang="en">gown</td><td>禮服</td></tr>
+<tr data-search="579 grand piano 鋼琴"><td class="dataset-id">579</td><td lang="en">grand piano</td><td>鋼琴</td></tr>
+<tr data-search="580 greenhouse 溫室"><td class="dataset-id">580</td><td lang="en">greenhouse</td><td>溫室</td></tr>
+<tr data-search="581 grille 散熱器格柵"><td class="dataset-id">581</td><td lang="en">grille</td><td>散熱器格柵</td></tr>
+<tr data-search="582 grocery store 雜貨店"><td class="dataset-id">582</td><td lang="en">grocery store</td><td>雜貨店</td></tr>
+<tr data-search="583 guillotine 斷頭臺"><td class="dataset-id">583</td><td lang="en">guillotine</td><td>斷頭臺</td></tr>
+<tr data-search="584 barrette 小發夾"><td class="dataset-id">584</td><td lang="en">barrette</td><td>小發夾</td></tr>
+<tr data-search="585 hair spray 頭髮噴霧"><td class="dataset-id">585</td><td lang="en">hair spray</td><td>頭髮噴霧</td></tr>
+<tr data-search="586 half-track 半履帶裝甲車"><td class="dataset-id">586</td><td lang="en">half-track</td><td>半履帶裝甲車</td></tr>
+<tr data-search="587 hammer 錘子"><td class="dataset-id">587</td><td lang="en">hammer</td><td>錘子</td></tr>
+<tr data-search="588 hamper 帶蓋的長方形大容器"><td class="dataset-id">588</td><td lang="en">hamper</td><td>帶蓋的長方形大容器</td></tr>
+<tr data-search="589 hair dryer 吹風機"><td class="dataset-id">589</td><td lang="en">hair dryer</td><td>吹風機</td></tr>
+<tr data-search="590 hand-held computer 手提電腦"><td class="dataset-id">590</td><td lang="en">hand-held computer</td><td>手提電腦</td></tr>
+<tr data-search="591 handkerchief 手帕"><td class="dataset-id">591</td><td lang="en">handkerchief</td><td>手帕</td></tr>
+<tr data-search="592 hard disk drive 硬碟"><td class="dataset-id">592</td><td lang="en">hard disk drive</td><td>硬碟</td></tr>
+<tr data-search="593 harmonica 口琴"><td class="dataset-id">593</td><td lang="en">harmonica</td><td>口琴</td></tr>
+<tr data-search="594 harp 豎琴"><td class="dataset-id">594</td><td lang="en">harp</td><td>豎琴</td></tr>
+<tr data-search="595 harvester 聯合收割機"><td class="dataset-id">595</td><td lang="en">harvester</td><td>聯合收割機</td></tr>
+<tr data-search="596 hatchet 斧頭"><td class="dataset-id">596</td><td lang="en">hatchet</td><td>斧頭</td></tr>
+<tr data-search="597 holster 手槍皮套"><td class="dataset-id">597</td><td lang="en">holster</td><td>手槍皮套</td></tr>
+<tr data-search="598 home theater 家庭影院"><td class="dataset-id">598</td><td lang="en">home theater</td><td>家庭影院</td></tr>
+<tr data-search="599 honeycomb 蜂窩"><td class="dataset-id">599</td><td lang="en">honeycomb</td><td>蜂窩</td></tr>
+<tr data-search="600 hook 鉤子"><td class="dataset-id">600</td><td lang="en">hook</td><td>鉤子</td></tr>
+<tr data-search="601 hoop skirt 有裙撐的裙子"><td class="dataset-id">601</td><td lang="en">hoop skirt</td><td>有裙撐的裙子</td></tr>
+<tr data-search="602 horizontal bar 單槓"><td class="dataset-id">602</td><td lang="en">horizontal bar</td><td>單槓</td></tr>
+<tr data-search="603 horse-drawn vehicle 馬車"><td class="dataset-id">603</td><td lang="en">horse-drawn vehicle</td><td>馬車</td></tr>
+<tr data-search="604 hourglass 沙漏"><td class="dataset-id">604</td><td lang="en">hourglass</td><td>沙漏</td></tr>
+<tr data-search="605 ipod ipod"><td class="dataset-id">605</td><td lang="en">iPod</td><td>iPod</td></tr>
+<tr data-search="606 clothes iron 熨斗"><td class="dataset-id">606</td><td lang="en">clothes iron</td><td>熨斗</td></tr>
+<tr data-search="607 jack-o'-lantern 南瓜燈籠"><td class="dataset-id">607</td><td lang="en">jack-o'-lantern</td><td>南瓜燈籠</td></tr>
+<tr data-search="608 jeans 牛仔褲"><td class="dataset-id">608</td><td lang="en">jeans</td><td>牛仔褲</td></tr>
+<tr data-search="609 jeep 吉普車"><td class="dataset-id">609</td><td lang="en">jeep</td><td>吉普車</td></tr>
+<tr data-search="610 t-shirt t恤衫"><td class="dataset-id">610</td><td lang="en">T-shirt</td><td>T恤衫</td></tr>
+<tr data-search="611 jigsaw puzzle 拼圖"><td class="dataset-id">611</td><td lang="en">jigsaw puzzle</td><td>拼圖</td></tr>
+<tr data-search="612 pulled rickshaw 人力車"><td class="dataset-id">612</td><td lang="en">pulled rickshaw</td><td>人力車</td></tr>
+<tr data-search="613 joystick 操縱桿"><td class="dataset-id">613</td><td lang="en">joystick</td><td>操縱桿</td></tr>
+<tr data-search="614 kimono 和服"><td class="dataset-id">614</td><td lang="en">kimono</td><td>和服</td></tr>
+<tr data-search="615 knee pad 護膝"><td class="dataset-id">615</td><td lang="en">knee pad</td><td>護膝</td></tr>
+<tr data-search="616 knot 蝴蝶結"><td class="dataset-id">616</td><td lang="en">knot</td><td>蝴蝶結</td></tr>
+<tr data-search="617 lab coat 實驗室大褂"><td class="dataset-id">617</td><td lang="en">lab coat</td><td>實驗室大褂</td></tr>
+<tr data-search="618 ladle 長柄勺"><td class="dataset-id">618</td><td lang="en">ladle</td><td>長柄勺</td></tr>
+<tr data-search="619 lampshade 燈罩"><td class="dataset-id">619</td><td lang="en">lampshade</td><td>燈罩</td></tr>
+<tr data-search="620 laptop computer 筆記型電腦"><td class="dataset-id">620</td><td lang="en">laptop computer</td><td>筆記型電腦</td></tr>
+<tr data-search="621 lawn mower 割草機"><td class="dataset-id">621</td><td lang="en">lawn mower</td><td>割草機</td></tr>
+<tr data-search="622 lens cap 鏡頭蓋"><td class="dataset-id">622</td><td lang="en">lens cap</td><td>鏡頭蓋</td></tr>
+<tr data-search="623 paper knife 開信刀"><td class="dataset-id">623</td><td lang="en">paper knife</td><td>開信刀</td></tr>
+<tr data-search="624 library 圖書館"><td class="dataset-id">624</td><td lang="en">library</td><td>圖書館</td></tr>
+<tr data-search="625 lifeboat 救生艇"><td class="dataset-id">625</td><td lang="en">lifeboat</td><td>救生艇</td></tr>
+<tr data-search="626 lighter 點火器"><td class="dataset-id">626</td><td lang="en">lighter</td><td>點火器</td></tr>
+<tr data-search="627 limousine 豪華轎車"><td class="dataset-id">627</td><td lang="en">limousine</td><td>豪華轎車</td></tr>
+<tr data-search="628 ocean liner 遠洋班輪"><td class="dataset-id">628</td><td lang="en">ocean liner</td><td>遠洋班輪</td></tr>
+<tr data-search="629 lipstick 唇膏"><td class="dataset-id">629</td><td lang="en">lipstick</td><td>唇膏</td></tr>
+<tr data-search="630 slip-on shoe 平底便鞋"><td class="dataset-id">630</td><td lang="en">slip-on shoe</td><td>平底便鞋</td></tr>
+<tr data-search="631 lotion 洗劑"><td class="dataset-id">631</td><td lang="en">lotion</td><td>洗劑</td></tr>
+<tr data-search="632 speaker 揚聲器"><td class="dataset-id">632</td><td lang="en">speaker</td><td>揚聲器</td></tr>
+<tr data-search="633 loupe 放大鏡"><td class="dataset-id">633</td><td lang="en">loupe</td><td>放大鏡</td></tr>
+<tr data-search="634 sawmill 鋸木廠"><td class="dataset-id">634</td><td lang="en">sawmill</td><td>鋸木廠</td></tr>
+<tr data-search="635 magnetic compass 磁羅盤"><td class="dataset-id">635</td><td lang="en">magnetic compass</td><td>磁羅盤</td></tr>
+<tr data-search="636 mail bag 郵袋"><td class="dataset-id">636</td><td lang="en">mail bag</td><td>郵袋</td></tr>
+<tr data-search="637 mailbox 信箱"><td class="dataset-id">637</td><td lang="en">mailbox</td><td>信箱</td></tr>
+<tr data-search="638 tights 女游泳衣"><td class="dataset-id">638</td><td lang="en">tights</td><td>女游泳衣</td></tr>
+<tr data-search="639 tank suit 有肩帶浴衣"><td class="dataset-id">639</td><td lang="en">tank suit</td><td>有肩帶浴衣</td></tr>
+<tr data-search="640 manhole cover 窨井蓋"><td class="dataset-id">640</td><td lang="en">manhole cover</td><td>窨井蓋</td></tr>
+<tr data-search="641 maraca 沙球（一種打擊樂器）"><td class="dataset-id">641</td><td lang="en">maraca</td><td>沙球（一種打擊樂器）</td></tr>
+<tr data-search="642 marimba 馬林巴木琴"><td class="dataset-id">642</td><td lang="en">marimba</td><td>馬林巴木琴</td></tr>
+<tr data-search="643 mask 面具"><td class="dataset-id">643</td><td lang="en">mask</td><td>面具</td></tr>
+<tr data-search="644 match 火柴"><td class="dataset-id">644</td><td lang="en">match</td><td>火柴</td></tr>
+<tr data-search="645 maypole 花柱"><td class="dataset-id">645</td><td lang="en">maypole</td><td>花柱</td></tr>
+<tr data-search="646 maze 迷宮"><td class="dataset-id">646</td><td lang="en">maze</td><td>迷宮</td></tr>
+<tr data-search="647 measuring cup 量杯"><td class="dataset-id">647</td><td lang="en">measuring cup</td><td>量杯</td></tr>
+<tr data-search="648 medicine chest 藥箱"><td class="dataset-id">648</td><td lang="en">medicine chest</td><td>藥箱</td></tr>
+<tr data-search="649 megalith 巨石"><td class="dataset-id">649</td><td lang="en">megalith</td><td>巨石</td></tr>
+<tr data-search="650 microphone 麥克風"><td class="dataset-id">650</td><td lang="en">microphone</td><td>麥克風</td></tr>
+<tr data-search="651 microwave oven 微波爐"><td class="dataset-id">651</td><td lang="en">microwave oven</td><td>微波爐</td></tr>
+<tr data-search="652 military uniform 軍裝"><td class="dataset-id">652</td><td lang="en">military uniform</td><td>軍裝</td></tr>
+<tr data-search="653 milk can 奶瓶"><td class="dataset-id">653</td><td lang="en">milk can</td><td>奶瓶</td></tr>
+<tr data-search="654 minibus 迷你巴士"><td class="dataset-id">654</td><td lang="en">minibus</td><td>迷你巴士</td></tr>
+<tr data-search="655 miniskirt 迷你裙"><td class="dataset-id">655</td><td lang="en">miniskirt</td><td>迷你裙</td></tr>
+<tr data-search="656 minivan 小型貨車"><td class="dataset-id">656</td><td lang="en">minivan</td><td>小型貨車</td></tr>
+<tr data-search="657 missile 導彈"><td class="dataset-id">657</td><td lang="en">missile</td><td>導彈</td></tr>
+<tr data-search="658 mitten 連指手套"><td class="dataset-id">658</td><td lang="en">mitten</td><td>連指手套</td></tr>
+<tr data-search="659 mixing bowl 攪拌缽"><td class="dataset-id">659</td><td lang="en">mixing bowl</td><td>攪拌缽</td></tr>
+<tr data-search="660 mobile home 房車"><td class="dataset-id">660</td><td lang="en">mobile home</td><td>房車</td></tr>
+<tr data-search="661 model t 福特t型車"><td class="dataset-id">661</td><td lang="en">Model T</td><td>福特T型車</td></tr>
+<tr data-search="662 modem 光貓"><td class="dataset-id">662</td><td lang="en">modem</td><td>光貓</td></tr>
+<tr data-search="663 monastery 修道院"><td class="dataset-id">663</td><td lang="en">monastery</td><td>修道院</td></tr>
+<tr data-search="664 monitor 顯示器"><td class="dataset-id">664</td><td lang="en">monitor</td><td>顯示器</td></tr>
+<tr data-search="665 moped 電瓶車"><td class="dataset-id">665</td><td lang="en">moped</td><td>電瓶車</td></tr>
+<tr data-search="666 mortar 砂漿"><td class="dataset-id">666</td><td lang="en">mortar</td><td>砂漿</td></tr>
+<tr data-search="667 square academic cap 博士帽"><td class="dataset-id">667</td><td lang="en">square academic cap</td><td>博士帽</td></tr>
+<tr data-search="668 mosque 清真寺"><td class="dataset-id">668</td><td lang="en">mosque</td><td>清真寺</td></tr>
+<tr data-search="669 mosquito net 蚊帳"><td class="dataset-id">669</td><td lang="en">mosquito net</td><td>蚊帳</td></tr>
+<tr data-search="670 scooter 踏板式摩托車"><td class="dataset-id">670</td><td lang="en">scooter</td><td>踏板式摩托車</td></tr>
+<tr data-search="671 mountain bike 山地腳踏車"><td class="dataset-id">671</td><td lang="en">mountain bike</td><td>山地腳踏車</td></tr>
+<tr data-search="672 tent 登山帳"><td class="dataset-id">672</td><td lang="en">tent</td><td>登山帳</td></tr>
+<tr data-search="673 computer mouse 滑鼠"><td class="dataset-id">673</td><td lang="en">computer mouse</td><td>滑鼠</td></tr>
+<tr data-search="674 mousetrap 捕鼠器"><td class="dataset-id">674</td><td lang="en">mousetrap</td><td>捕鼠器</td></tr>
+<tr data-search="675 moving van 搬家貨車"><td class="dataset-id">675</td><td lang="en">moving van</td><td>搬家貨車</td></tr>
+<tr data-search="676 muzzle 動物的口套"><td class="dataset-id">676</td><td lang="en">muzzle</td><td>動物的口套</td></tr>
+<tr data-search="677 nail 金屬釘子"><td class="dataset-id">677</td><td lang="en">nail</td><td>金屬釘子</td></tr>
+<tr data-search="678 neck brace 頸托"><td class="dataset-id">678</td><td lang="en">neck brace</td><td>頸托</td></tr>
+<tr data-search="679 necklace 項鍊"><td class="dataset-id">679</td><td lang="en">necklace</td><td>項鍊</td></tr>
+<tr data-search="680 nipple 橡皮奶嘴"><td class="dataset-id">680</td><td lang="en">nipple</td><td>橡皮奶嘴</td></tr>
+<tr data-search="681 notebook computer 平板電腦"><td class="dataset-id">681</td><td lang="en">notebook computer</td><td>平板電腦</td></tr>
+<tr data-search="682 obelisk 方尖碑"><td class="dataset-id">682</td><td lang="en">obelisk</td><td>方尖碑</td></tr>
+<tr data-search="683 oboe 雙簧管"><td class="dataset-id">683</td><td lang="en">oboe</td><td>雙簧管</td></tr>
+<tr data-search="684 ocarina 小鵝笛"><td class="dataset-id">684</td><td lang="en">ocarina</td><td>小鵝笛</td></tr>
+<tr data-search="685 odometer 里程錶"><td class="dataset-id">685</td><td lang="en">odometer</td><td>里程錶</td></tr>
+<tr data-search="686 oil filter 濾油器"><td class="dataset-id">686</td><td lang="en">oil filter</td><td>濾油器</td></tr>
+<tr data-search="687 organ 風琴"><td class="dataset-id">687</td><td lang="en">organ</td><td>風琴</td></tr>
+<tr data-search="688 oscilloscope 示波器"><td class="dataset-id">688</td><td lang="en">oscilloscope</td><td>示波器</td></tr>
+<tr data-search="689 overskirt 罩裙"><td class="dataset-id">689</td><td lang="en">overskirt</td><td>罩裙</td></tr>
+<tr data-search="690 bullock cart 牛車"><td class="dataset-id">690</td><td lang="en">bullock cart</td><td>牛車</td></tr>
+<tr data-search="691 oxygen mask 氧氣面罩"><td class="dataset-id">691</td><td lang="en">oxygen mask</td><td>氧氣面罩</td></tr>
+<tr data-search="692 packet 包裝"><td class="dataset-id">692</td><td lang="en">packet</td><td>包裝</td></tr>
+<tr data-search="693 paddle 船槳"><td class="dataset-id">693</td><td lang="en">paddle</td><td>船槳</td></tr>
+<tr data-search="694 paddle wheel 明輪"><td class="dataset-id">694</td><td lang="en">paddle wheel</td><td>明輪</td></tr>
+<tr data-search="695 padlock 掛鎖"><td class="dataset-id">695</td><td lang="en">padlock</td><td>掛鎖</td></tr>
+<tr data-search="696 paintbrush 畫筆"><td class="dataset-id">696</td><td lang="en">paintbrush</td><td>畫筆</td></tr>
+<tr data-search="697 pajamas 睡衣"><td class="dataset-id">697</td><td lang="en">pajamas</td><td>睡衣</td></tr>
+<tr data-search="698 palace 宮殿"><td class="dataset-id">698</td><td lang="en">palace</td><td>宮殿</td></tr>
+<tr data-search="699 pan flute 排簫"><td class="dataset-id">699</td><td lang="en">pan flute</td><td>排簫</td></tr>
+<tr data-search="700 paper towel 紙巾"><td class="dataset-id">700</td><td lang="en">paper towel</td><td>紙巾</td></tr>
+<tr data-search="701 parachute 降落傘"><td class="dataset-id">701</td><td lang="en">parachute</td><td>降落傘</td></tr>
+<tr data-search="702 parallel bars 雙槓"><td class="dataset-id">702</td><td lang="en">parallel bars</td><td>雙槓</td></tr>
+<tr data-search="703 park bench 公園長椅"><td class="dataset-id">703</td><td lang="en">park bench</td><td>公園長椅</td></tr>
+<tr data-search="704 parking meter 停車收費表"><td class="dataset-id">704</td><td lang="en">parking meter</td><td>停車收費表</td></tr>
+<tr data-search="705 passenger car 有軌電車"><td class="dataset-id">705</td><td lang="en">passenger car</td><td>有軌電車</td></tr>
+<tr data-search="706 patio 露臺"><td class="dataset-id">706</td><td lang="en">patio</td><td>露臺</td></tr>
+<tr data-search="707 payphone 付費電話"><td class="dataset-id">707</td><td lang="en">payphone</td><td>付費電話</td></tr>
+<tr data-search="708 pedestal 基座"><td class="dataset-id">708</td><td lang="en">pedestal</td><td>基座</td></tr>
+<tr data-search="709 pencil case 鉛筆盒"><td class="dataset-id">709</td><td lang="en">pencil case</td><td>鉛筆盒</td></tr>
+<tr data-search="710 pencil sharpener 卷筆刀"><td class="dataset-id">710</td><td lang="en">pencil sharpener</td><td>卷筆刀</td></tr>
+<tr data-search="711 perfume 香水"><td class="dataset-id">711</td><td lang="en">perfume</td><td>香水</td></tr>
+<tr data-search="712 petri dish 培養皿"><td class="dataset-id">712</td><td lang="en">Petri dish</td><td>培養皿</td></tr>
+<tr data-search="713 photocopier 影印機"><td class="dataset-id">713</td><td lang="en">photocopier</td><td>影印機</td></tr>
+<tr data-search="714 plectrum 撥絃片"><td class="dataset-id">714</td><td lang="en">plectrum</td><td>撥絃片</td></tr>
+<tr data-search="715 pickelhaube 尖頂頭盔"><td class="dataset-id">715</td><td lang="en">Pickelhaube</td><td>尖頂頭盔</td></tr>
+<tr data-search="716 picket fence 用尖板條連成的尖樁籬柵"><td class="dataset-id">716</td><td lang="en">picket fence</td><td>用尖板條連成的尖樁籬柵</td></tr>
+<tr data-search="717 pickup truck 皮卡車"><td class="dataset-id">717</td><td lang="en">pickup truck</td><td>皮卡車</td></tr>
+<tr data-search="718 pier 橋墩"><td class="dataset-id">718</td><td lang="en">pier</td><td>橋墩</td></tr>
+<tr data-search="719 piggy bank 存錢罐"><td class="dataset-id">719</td><td lang="en">piggy bank</td><td>存錢罐</td></tr>
+<tr data-search="720 pill bottle 藥瓶"><td class="dataset-id">720</td><td lang="en">pill bottle</td><td>藥瓶</td></tr>
+<tr data-search="721 pillow 枕頭"><td class="dataset-id">721</td><td lang="en">pillow</td><td>枕頭</td></tr>
+<tr data-search="722 ping-pong ball 乒乓球"><td class="dataset-id">722</td><td lang="en">ping-pong ball</td><td>乒乓球</td></tr>
+<tr data-search="723 pinwheel 風車"><td class="dataset-id">723</td><td lang="en">pinwheel</td><td>風車</td></tr>
+<tr data-search="724 pirate ship 海盜船"><td class="dataset-id">724</td><td lang="en">pirate ship</td><td>海盜船</td></tr>
+<tr data-search="725 pitcher 飲料罐"><td class="dataset-id">725</td><td lang="en">pitcher</td><td>飲料罐</td></tr>
+<tr data-search="726 hand plane 木工刨"><td class="dataset-id">726</td><td lang="en">hand plane</td><td>木工刨</td></tr>
+<tr data-search="727 planetarium 天文館"><td class="dataset-id">727</td><td lang="en">planetarium</td><td>天文館</td></tr>
+<tr data-search="728 plastic bag 塑膠袋"><td class="dataset-id">728</td><td lang="en">plastic bag</td><td>塑膠袋</td></tr>
+<tr data-search="729 plate rack 板架"><td class="dataset-id">729</td><td lang="en">plate rack</td><td>板架</td></tr>
+<tr data-search="730 plow 犁型鏟雪機"><td class="dataset-id">730</td><td lang="en">plow</td><td>犁型鏟雪機</td></tr>
+<tr data-search="731 plunger 手壓皮碗泵"><td class="dataset-id">731</td><td lang="en">plunger</td><td>手壓皮碗泵</td></tr>
+<tr data-search="732 polaroid camera 寶麗來相機"><td class="dataset-id">732</td><td lang="en">Polaroid camera</td><td>寶麗來相機</td></tr>
+<tr data-search="733 pole 電線杆"><td class="dataset-id">733</td><td lang="en">pole</td><td>電線杆</td></tr>
+<tr data-search="734 police van 警車"><td class="dataset-id">734</td><td lang="en">police van</td><td>警車</td></tr>
+<tr data-search="735 poncho 雨披"><td class="dataset-id">735</td><td lang="en">poncho</td><td>雨披</td></tr>
+<tr data-search="736 billiard table 檯球桌"><td class="dataset-id">736</td><td lang="en">billiard table</td><td>檯球桌</td></tr>
+<tr data-search="737 soda bottle 汽水瓶"><td class="dataset-id">737</td><td lang="en">soda bottle</td><td>汽水瓶</td></tr>
+<tr data-search="738 pot 花盆"><td class="dataset-id">738</td><td lang="en">pot</td><td>花盆</td></tr>
+<tr data-search="739 potter's wheel 陶工旋盤"><td class="dataset-id">739</td><td lang="en">potter's wheel</td><td>陶工旋盤</td></tr>
+<tr data-search="740 power drill 電鑽"><td class="dataset-id">740</td><td lang="en">power drill</td><td>電鑽</td></tr>
+<tr data-search="741 prayer rug 祈禱墊"><td class="dataset-id">741</td><td lang="en">prayer rug</td><td>祈禱墊</td></tr>
+<tr data-search="742 printer 印表機"><td class="dataset-id">742</td><td lang="en">printer</td><td>印表機</td></tr>
+<tr data-search="743 prison 監獄"><td class="dataset-id">743</td><td lang="en">prison</td><td>監獄</td></tr>
+<tr data-search="744 projectile 導彈"><td class="dataset-id">744</td><td lang="en">projectile</td><td>導彈</td></tr>
+<tr data-search="745 projector 投影儀"><td class="dataset-id">745</td><td lang="en">projector</td><td>投影儀</td></tr>
+<tr data-search="746 hockey puck 冰球"><td class="dataset-id">746</td><td lang="en">hockey puck</td><td>冰球</td></tr>
+<tr data-search="747 punching bag 沙包"><td class="dataset-id">747</td><td lang="en">punching bag</td><td>沙包</td></tr>
+<tr data-search="748 purse 小錢袋"><td class="dataset-id">748</td><td lang="en">purse</td><td>小錢袋</td></tr>
+<tr data-search="749 quill 羽管筆"><td class="dataset-id">749</td><td lang="en">quill</td><td>羽管筆</td></tr>
+<tr data-search="750 quilt 被子"><td class="dataset-id">750</td><td lang="en">quilt</td><td>被子</td></tr>
+<tr data-search="751 race car 賽車"><td class="dataset-id">751</td><td lang="en">race car</td><td>賽車</td></tr>
+<tr data-search="752 racket 球拍"><td class="dataset-id">752</td><td lang="en">racket</td><td>球拍</td></tr>
+<tr data-search="753 radiator 散熱器"><td class="dataset-id">753</td><td lang="en">radiator</td><td>散熱器</td></tr>
+<tr data-search="754 radio 收音機"><td class="dataset-id">754</td><td lang="en">radio</td><td>收音機</td></tr>
+<tr data-search="755 radio telescope 射電望遠鏡"><td class="dataset-id">755</td><td lang="en">radio telescope</td><td>射電望遠鏡</td></tr>
+<tr data-search="756 rain barrel 雨桶"><td class="dataset-id">756</td><td lang="en">rain barrel</td><td>雨桶</td></tr>
+<tr data-search="757 recreational vehicle 休閒車"><td class="dataset-id">757</td><td lang="en">recreational vehicle</td><td>休閒車</td></tr>
+<tr data-search="758 reel 卷軸"><td class="dataset-id">758</td><td lang="en">reel</td><td>卷軸</td></tr>
+<tr data-search="759 reflex camera 反射式照相機"><td class="dataset-id">759</td><td lang="en">reflex camera</td><td>反射式照相機</td></tr>
+<tr data-search="760 refrigerator 冰箱"><td class="dataset-id">760</td><td lang="en">refrigerator</td><td>冰箱</td></tr>
+<tr data-search="761 remote control 遙控器"><td class="dataset-id">761</td><td lang="en">remote control</td><td>遙控器</td></tr>
+<tr data-search="762 restaurant 餐廳"><td class="dataset-id">762</td><td lang="en">restaurant</td><td>餐廳</td></tr>
+<tr data-search="763 revolver 左輪手槍"><td class="dataset-id">763</td><td lang="en">revolver</td><td>左輪手槍</td></tr>
+<tr data-search="764 rifle 步槍"><td class="dataset-id">764</td><td lang="en">rifle</td><td>步槍</td></tr>
+<tr data-search="765 rocking chair 搖椅"><td class="dataset-id">765</td><td lang="en">rocking chair</td><td>搖椅</td></tr>
+<tr data-search="766 rotisserie 電轉烤肉架"><td class="dataset-id">766</td><td lang="en">rotisserie</td><td>電轉烤肉架</td></tr>
+<tr data-search="767 eraser 橡皮"><td class="dataset-id">767</td><td lang="en">eraser</td><td>橡皮</td></tr>
+<tr data-search="768 rugby ball 橄欖球"><td class="dataset-id">768</td><td lang="en">rugby ball</td><td>橄欖球</td></tr>
+<tr data-search="769 ruler 直尺"><td class="dataset-id">769</td><td lang="en">ruler</td><td>直尺</td></tr>
+<tr data-search="770 running shoe 跑步鞋"><td class="dataset-id">770</td><td lang="en">running shoe</td><td>跑步鞋</td></tr>
+<tr data-search="771 safe 保險櫃"><td class="dataset-id">771</td><td lang="en">safe</td><td>保險櫃</td></tr>
+<tr data-search="772 safety pin 安全別針"><td class="dataset-id">772</td><td lang="en">safety pin</td><td>安全別針</td></tr>
+<tr data-search="773 salt shaker 鹽瓶"><td class="dataset-id">773</td><td lang="en">salt shaker</td><td>鹽瓶</td></tr>
+<tr data-search="774 sandal 涼鞋"><td class="dataset-id">774</td><td lang="en">sandal</td><td>涼鞋</td></tr>
+<tr data-search="775 sarong 紗籠"><td class="dataset-id">775</td><td lang="en">sarong</td><td>紗籠</td></tr>
+<tr data-search="776 saxophone 薩克斯管"><td class="dataset-id">776</td><td lang="en">saxophone</td><td>薩克斯管</td></tr>
+<tr data-search="777 scabbard 劍鞘"><td class="dataset-id">777</td><td lang="en">scabbard</td><td>劍鞘</td></tr>
+<tr data-search="778 weighing scale 秤"><td class="dataset-id">778</td><td lang="en">weighing scale</td><td>秤</td></tr>
+<tr data-search="779 school bus 校車"><td class="dataset-id">779</td><td lang="en">school bus</td><td>校車</td></tr>
+<tr data-search="780 schooner 帆船"><td class="dataset-id">780</td><td lang="en">schooner</td><td>帆船</td></tr>
+<tr data-search="781 scoreboard 記分牌"><td class="dataset-id">781</td><td lang="en">scoreboard</td><td>記分牌</td></tr>
+<tr data-search="782 crt screen crt顯示器"><td class="dataset-id">782</td><td lang="en">CRT screen</td><td>CRT顯示器</td></tr>
+<tr data-search="783 screw 螺絲"><td class="dataset-id">783</td><td lang="en">screw</td><td>螺絲</td></tr>
+<tr data-search="784 screwdriver 螺絲刀"><td class="dataset-id">784</td><td lang="en">screwdriver</td><td>螺絲刀</td></tr>
+<tr data-search="785 seat belt 安全帶"><td class="dataset-id">785</td><td lang="en">seat belt</td><td>安全帶</td></tr>
+<tr data-search="786 sewing machine 縫紉機"><td class="dataset-id">786</td><td lang="en">sewing machine</td><td>縫紉機</td></tr>
+<tr data-search="787 shield 盾牌"><td class="dataset-id">787</td><td lang="en">shield</td><td>盾牌</td></tr>
+<tr data-search="788 shoe store 皮鞋店"><td class="dataset-id">788</td><td lang="en">shoe store</td><td>皮鞋店</td></tr>
+<tr data-search="789 shoji 日式拉門"><td class="dataset-id">789</td><td lang="en">shoji</td><td>日式拉門</td></tr>
+<tr data-search="790 shopping basket 購物籃"><td class="dataset-id">790</td><td lang="en">shopping basket</td><td>購物籃</td></tr>
+<tr data-search="791 shopping cart 購物車"><td class="dataset-id">791</td><td lang="en">shopping cart</td><td>購物車</td></tr>
+<tr data-search="792 shovel 鐵鍬"><td class="dataset-id">792</td><td lang="en">shovel</td><td>鐵鍬</td></tr>
+<tr data-search="793 shower cap 浴帽"><td class="dataset-id">793</td><td lang="en">shower cap</td><td>浴帽</td></tr>
+<tr data-search="794 shower curtain 浴簾"><td class="dataset-id">794</td><td lang="en">shower curtain</td><td>浴簾</td></tr>
+<tr data-search="795 ski 滑雪板"><td class="dataset-id">795</td><td lang="en">ski</td><td>滑雪板</td></tr>
+<tr data-search="796 ski mask 滑雪面罩"><td class="dataset-id">796</td><td lang="en">ski mask</td><td>滑雪面罩</td></tr>
+<tr data-search="797 sleeping bag 睡袋"><td class="dataset-id">797</td><td lang="en">sleeping bag</td><td>睡袋</td></tr>
+<tr data-search="798 slide rule 滑尺"><td class="dataset-id">798</td><td lang="en">slide rule</td><td>滑尺</td></tr>
+<tr data-search="799 sliding door 滑動門"><td class="dataset-id">799</td><td lang="en">sliding door</td><td>滑動門</td></tr>
+<tr data-search="800 slot machine 角子老虎機"><td class="dataset-id">800</td><td lang="en">slot machine</td><td>角子老虎機</td></tr>
+<tr data-search="801 snorkel 潛水通氣管"><td class="dataset-id">801</td><td lang="en">snorkel</td><td>潛水通氣管</td></tr>
+<tr data-search="802 snowmobile 摩托雪橇"><td class="dataset-id">802</td><td lang="en">snowmobile</td><td>摩托雪橇</td></tr>
+<tr data-search="803 snowplow 掃雪機"><td class="dataset-id">803</td><td lang="en">snowplow</td><td>掃雪機</td></tr>
+<tr data-search="804 soap dispenser 皂液器"><td class="dataset-id">804</td><td lang="en">soap dispenser</td><td>皂液器</td></tr>
+<tr data-search="805 soccer ball 足球"><td class="dataset-id">805</td><td lang="en">soccer ball</td><td>足球</td></tr>
+<tr data-search="806 sock 襪子"><td class="dataset-id">806</td><td lang="en">sock</td><td>襪子</td></tr>
+<tr data-search="807 solar thermal collector 太陽能集熱器"><td class="dataset-id">807</td><td lang="en">solar thermal collector</td><td>太陽能集熱器</td></tr>
+<tr data-search="808 sombrero 寬邊帽"><td class="dataset-id">808</td><td lang="en">sombrero</td><td>寬邊帽</td></tr>
+<tr data-search="809 soup bowl 湯碗"><td class="dataset-id">809</td><td lang="en">soup bowl</td><td>湯碗</td></tr>
+<tr data-search="810 space bar 空格鍵"><td class="dataset-id">810</td><td lang="en">space bar</td><td>空格鍵</td></tr>
+<tr data-search="811 space heater 空間加熱器"><td class="dataset-id">811</td><td lang="en">space heater</td><td>空間加熱器</td></tr>
+<tr data-search="812 space shuttle 太空梭"><td class="dataset-id">812</td><td lang="en">space shuttle</td><td>太空梭</td></tr>
+<tr data-search="813 spatula 鍋鏟"><td class="dataset-id">813</td><td lang="en">spatula</td><td>鍋鏟</td></tr>
+<tr data-search="814 motorboat 快艇"><td class="dataset-id">814</td><td lang="en">motorboat</td><td>快艇</td></tr>
+<tr data-search="815 spider web 蜘蛛網"><td class="dataset-id">815</td><td lang="en">spider web</td><td>蜘蛛網</td></tr>
+<tr data-search="816 spindle 紡錘"><td class="dataset-id">816</td><td lang="en">spindle</td><td>紡錘</td></tr>
+<tr data-search="817 sports car 跑車"><td class="dataset-id">817</td><td lang="en">sports car</td><td>跑車</td></tr>
+<tr data-search="818 spotlight 聚光燈"><td class="dataset-id">818</td><td lang="en">spotlight</td><td>聚光燈</td></tr>
+<tr data-search="819 stage 舞臺"><td class="dataset-id">819</td><td lang="en">stage</td><td>舞臺</td></tr>
+<tr data-search="820 steam locomotive 蒸汽機車"><td class="dataset-id">820</td><td lang="en">steam locomotive</td><td>蒸汽機車</td></tr>
+<tr data-search="821 through arch bridge 鋼拱橋"><td class="dataset-id">821</td><td lang="en">through arch bridge</td><td>鋼拱橋</td></tr>
+<tr data-search="822 steel drum 鋼滾筒"><td class="dataset-id">822</td><td lang="en">steel drum</td><td>鋼滾筒</td></tr>
+<tr data-search="823 stethoscope 聽診器"><td class="dataset-id">823</td><td lang="en">stethoscope</td><td>聽診器</td></tr>
+<tr data-search="824 scarf 女用披肩"><td class="dataset-id">824</td><td lang="en">scarf</td><td>女用披肩</td></tr>
+<tr data-search="825 stone wall 石頭牆"><td class="dataset-id">825</td><td lang="en">stone wall</td><td>石頭牆</td></tr>
+<tr data-search="826 stopwatch 秒錶"><td class="dataset-id">826</td><td lang="en">stopwatch</td><td>秒錶</td></tr>
+<tr data-search="827 stove 火爐"><td class="dataset-id">827</td><td lang="en">stove</td><td>火爐</td></tr>
+<tr data-search="828 strainer 過濾器"><td class="dataset-id">828</td><td lang="en">strainer</td><td>過濾器</td></tr>
+<tr data-search="829 tram 有軌電車"><td class="dataset-id">829</td><td lang="en">tram</td><td>有軌電車</td></tr>
+<tr data-search="830 stretcher 擔架"><td class="dataset-id">830</td><td lang="en">stretcher</td><td>擔架</td></tr>
+<tr data-search="831 couch 沙發床"><td class="dataset-id">831</td><td lang="en">couch</td><td>沙發床</td></tr>
+<tr data-search="832 stupa 佛塔"><td class="dataset-id">832</td><td lang="en">stupa</td><td>佛塔</td></tr>
+<tr data-search="833 submarine 潛水艇"><td class="dataset-id">833</td><td lang="en">submarine</td><td>潛水艇</td></tr>
+<tr data-search="834 suit 套裝"><td class="dataset-id">834</td><td lang="en">suit</td><td>套裝</td></tr>
+<tr data-search="835 sundial 日晷"><td class="dataset-id">835</td><td lang="en">sundial</td><td>日晷</td></tr>
+<tr data-search="836 sunglass 太陽鏡"><td class="dataset-id">836</td><td lang="en">sunglass</td><td>太陽鏡</td></tr>
+<tr data-search="837 sunglasses 太陽鏡"><td class="dataset-id">837</td><td lang="en">sunglasses</td><td>太陽鏡</td></tr>
+<tr data-search="838 sunscreen 防曬霜"><td class="dataset-id">838</td><td lang="en">sunscreen</td><td>防曬霜</td></tr>
+<tr data-search="839 suspension bridge 懸索橋"><td class="dataset-id">839</td><td lang="en">suspension bridge</td><td>懸索橋</td></tr>
+<tr data-search="840 mop 拖把"><td class="dataset-id">840</td><td lang="en">mop</td><td>拖把</td></tr>
+<tr data-search="841 sweatshirt 運動衫"><td class="dataset-id">841</td><td lang="en">sweatshirt</td><td>運動衫</td></tr>
+<tr data-search="842 swimsuit 游泳褲"><td class="dataset-id">842</td><td lang="en">swimsuit</td><td>游泳褲</td></tr>
+<tr data-search="843 swing 鞦韆"><td class="dataset-id">843</td><td lang="en">swing</td><td>鞦韆</td></tr>
+<tr data-search="844 switch 開關"><td class="dataset-id">844</td><td lang="en">switch</td><td>開關</td></tr>
+<tr data-search="845 syringe 注射管"><td class="dataset-id">845</td><td lang="en">syringe</td><td>注射管</td></tr>
+<tr data-search="846 table lamp 檯燈"><td class="dataset-id">846</td><td lang="en">table lamp</td><td>檯燈</td></tr>
+<tr data-search="847 tank 坦克"><td class="dataset-id">847</td><td lang="en">tank</td><td>坦克</td></tr>
+<tr data-search="848 tape player 錄音機"><td class="dataset-id">848</td><td lang="en">tape player</td><td>錄音機</td></tr>
+<tr data-search="849 teapot 茶壺"><td class="dataset-id">849</td><td lang="en">teapot</td><td>茶壺</td></tr>
+<tr data-search="850 teddy bear 泰迪熊"><td class="dataset-id">850</td><td lang="en">teddy bear</td><td>泰迪熊</td></tr>
+<tr data-search="851 television 電視"><td class="dataset-id">851</td><td lang="en">television</td><td>電視</td></tr>
+<tr data-search="852 tennis ball 網球"><td class="dataset-id">852</td><td lang="en">tennis ball</td><td>網球</td></tr>
+<tr data-search="853 thatched roof 茅草"><td class="dataset-id">853</td><td lang="en">thatched roof</td><td>茅草</td></tr>
+<tr data-search="854 front curtain 幕布"><td class="dataset-id">854</td><td lang="en">front curtain</td><td>幕布</td></tr>
+<tr data-search="855 thimble 頂針"><td class="dataset-id">855</td><td lang="en">thimble</td><td>頂針</td></tr>
+<tr data-search="856 threshing machine 打穀機"><td class="dataset-id">856</td><td lang="en">threshing machine</td><td>打穀機</td></tr>
+<tr data-search="857 throne 王座"><td class="dataset-id">857</td><td lang="en">throne</td><td>王座</td></tr>
+<tr data-search="858 tile roof 瓦屋頂"><td class="dataset-id">858</td><td lang="en">tile roof</td><td>瓦屋頂</td></tr>
+<tr data-search="859 toaster 烤麵包機"><td class="dataset-id">859</td><td lang="en">toaster</td><td>烤麵包機</td></tr>
+<tr data-search="860 tobacco shop 菸草店"><td class="dataset-id">860</td><td lang="en">tobacco shop</td><td>菸草店</td></tr>
+<tr data-search="861 toilet seat 馬桶"><td class="dataset-id">861</td><td lang="en">toilet seat</td><td>馬桶</td></tr>
+<tr data-search="862 torch 火炬"><td class="dataset-id">862</td><td lang="en">torch</td><td>火炬</td></tr>
+<tr data-search="863 totem pole 圖騰柱"><td class="dataset-id">863</td><td lang="en">totem pole</td><td>圖騰柱</td></tr>
+<tr data-search="864 tow truck 拖車"><td class="dataset-id">864</td><td lang="en">tow truck</td><td>拖車</td></tr>
+<tr data-search="865 toy store 玩具店"><td class="dataset-id">865</td><td lang="en">toy store</td><td>玩具店</td></tr>
+<tr data-search="866 tractor 拖拉機"><td class="dataset-id">866</td><td lang="en">tractor</td><td>拖拉機</td></tr>
+<tr data-search="867 semi-trailer truck 半掛式卡車"><td class="dataset-id">867</td><td lang="en">semi-trailer truck</td><td>半掛式卡車</td></tr>
+<tr data-search="868 tray 托盤"><td class="dataset-id">868</td><td lang="en">tray</td><td>托盤</td></tr>
+<tr data-search="869 trench coat 風衣"><td class="dataset-id">869</td><td lang="en">trench coat</td><td>風衣</td></tr>
+<tr data-search="870 tricycle 三輪車"><td class="dataset-id">870</td><td lang="en">tricycle</td><td>三輪車</td></tr>
+<tr data-search="871 trimaran 三體船"><td class="dataset-id">871</td><td lang="en">trimaran</td><td>三體船</td></tr>
+<tr data-search="872 tripod 三腳架"><td class="dataset-id">872</td><td lang="en">tripod</td><td>三腳架</td></tr>
+<tr data-search="873 triumphal arch 凱旋門"><td class="dataset-id">873</td><td lang="en">triumphal arch</td><td>凱旋門</td></tr>
+<tr data-search="874 trolleybus 無軌電車"><td class="dataset-id">874</td><td lang="en">trolleybus</td><td>無軌電車</td></tr>
+<tr data-search="875 trombone 長號"><td class="dataset-id">875</td><td lang="en">trombone</td><td>長號</td></tr>
+<tr data-search="876 tub 浴盆"><td class="dataset-id">876</td><td lang="en">tub</td><td>浴盆</td></tr>
+<tr data-search="877 turnstile 旋轉式柵門"><td class="dataset-id">877</td><td lang="en">turnstile</td><td>旋轉式柵門</td></tr>
+<tr data-search="878 typewriter keyboard 打字機鍵盤"><td class="dataset-id">878</td><td lang="en">typewriter keyboard</td><td>打字機鍵盤</td></tr>
+<tr data-search="879 umbrella 雨傘"><td class="dataset-id">879</td><td lang="en">umbrella</td><td>雨傘</td></tr>
+<tr data-search="880 unicycle 獨輪車"><td class="dataset-id">880</td><td lang="en">unicycle</td><td>獨輪車</td></tr>
+<tr data-search="881 upright piano 直立式鋼琴"><td class="dataset-id">881</td><td lang="en">upright piano</td><td>直立式鋼琴</td></tr>
+<tr data-search="882 vacuum cleaner 吸塵器"><td class="dataset-id">882</td><td lang="en">vacuum cleaner</td><td>吸塵器</td></tr>
+<tr data-search="883 vase 花瓶"><td class="dataset-id">883</td><td lang="en">vase</td><td>花瓶</td></tr>
+<tr data-search="884 vault 拱頂"><td class="dataset-id">884</td><td lang="en">vault</td><td>拱頂</td></tr>
+<tr data-search="885 velvet 天鵝絨"><td class="dataset-id">885</td><td lang="en">velvet</td><td>天鵝絨</td></tr>
+<tr data-search="886 vending machine 自動售貨機"><td class="dataset-id">886</td><td lang="en">vending machine</td><td>自動售貨機</td></tr>
+<tr data-search="887 vestment 祭衣"><td class="dataset-id">887</td><td lang="en">vestment</td><td>祭衣</td></tr>
+<tr data-search="888 viaduct 高架橋"><td class="dataset-id">888</td><td lang="en">viaduct</td><td>高架橋</td></tr>
+<tr data-search="889 violin 小提琴"><td class="dataset-id">889</td><td lang="en">violin</td><td>小提琴</td></tr>
+<tr data-search="890 volleyball 排球"><td class="dataset-id">890</td><td lang="en">volleyball</td><td>排球</td></tr>
+<tr data-search="891 waffle iron 華夫烤盤"><td class="dataset-id">891</td><td lang="en">waffle iron</td><td>華夫烤盤</td></tr>
+<tr data-search="892 wall clock 掛鐘"><td class="dataset-id">892</td><td lang="en">wall clock</td><td>掛鐘</td></tr>
+<tr data-search="893 wallet 錢包"><td class="dataset-id">893</td><td lang="en">wallet</td><td>錢包</td></tr>
+<tr data-search="894 wardrobe 衣櫃衣櫥"><td class="dataset-id">894</td><td lang="en">wardrobe</td><td>衣櫃衣櫥</td></tr>
+<tr data-search="895 military aircraft 軍用飛機"><td class="dataset-id">895</td><td lang="en">military aircraft</td><td>軍用飛機</td></tr>
+<tr data-search="896 sink 洗臉盆"><td class="dataset-id">896</td><td lang="en">sink</td><td>洗臉盆</td></tr>
+<tr data-search="897 washing machine 洗衣機"><td class="dataset-id">897</td><td lang="en">washing machine</td><td>洗衣機</td></tr>
+<tr data-search="898 water bottle 水瓶"><td class="dataset-id">898</td><td lang="en">water bottle</td><td>水瓶</td></tr>
+<tr data-search="899 water jug 水壺"><td class="dataset-id">899</td><td lang="en">water jug</td><td>水壺</td></tr>
+<tr data-search="900 water tower 水塔"><td class="dataset-id">900</td><td lang="en">water tower</td><td>水塔</td></tr>
+<tr data-search="901 whiskey jug 威士忌壺"><td class="dataset-id">901</td><td lang="en">whiskey jug</td><td>威士忌壺</td></tr>
+<tr data-search="902 whistle 哨子"><td class="dataset-id">902</td><td lang="en">whistle</td><td>哨子</td></tr>
+<tr data-search="903 wig 假髮"><td class="dataset-id">903</td><td lang="en">wig</td><td>假髮</td></tr>
+<tr data-search="904 window screen 紗窗"><td class="dataset-id">904</td><td lang="en">window screen</td><td>紗窗</td></tr>
+<tr data-search="905 window shade 百葉窗"><td class="dataset-id">905</td><td lang="en">window shade</td><td>百葉窗</td></tr>
+<tr data-search="906 windsor tie 溫莎領帶"><td class="dataset-id">906</td><td lang="en">Windsor tie</td><td>溫莎領帶</td></tr>
+<tr data-search="907 wine bottle 葡萄酒瓶"><td class="dataset-id">907</td><td lang="en">wine bottle</td><td>葡萄酒瓶</td></tr>
+<tr data-search="908 wing 機翼"><td class="dataset-id">908</td><td lang="en">wing</td><td>機翼</td></tr>
+<tr data-search="909 wok 炒菜鍋"><td class="dataset-id">909</td><td lang="en">wok</td><td>炒菜鍋</td></tr>
+<tr data-search="910 wooden spoon 木勺子"><td class="dataset-id">910</td><td lang="en">wooden spoon</td><td>木勺子</td></tr>
+<tr data-search="911 wool 毛織品"><td class="dataset-id">911</td><td lang="en">wool</td><td>毛織品</td></tr>
+<tr data-search="912 split-rail fence 原木柵欄"><td class="dataset-id">912</td><td lang="en">split-rail fence</td><td>原木柵欄</td></tr>
+<tr data-search="913 shipwreck 沉船"><td class="dataset-id">913</td><td lang="en">shipwreck</td><td>沉船</td></tr>
+<tr data-search="914 yawl 雙桅船"><td class="dataset-id">914</td><td lang="en">yawl</td><td>雙桅船</td></tr>
+<tr data-search="915 yurt 蒙古包"><td class="dataset-id">915</td><td lang="en">yurt</td><td>蒙古包</td></tr>
+<tr data-search="916 website 網站"><td class="dataset-id">916</td><td lang="en">website</td><td>網站</td></tr>
+<tr data-search="917 comic book 漫畫"><td class="dataset-id">917</td><td lang="en">comic book</td><td>漫畫</td></tr>
+<tr data-search="918 crossword 縱橫字謎"><td class="dataset-id">918</td><td lang="en">crossword</td><td>縱橫字謎</td></tr>
+<tr data-search="919 traffic sign 路標"><td class="dataset-id">919</td><td lang="en">traffic sign</td><td>路標</td></tr>
+<tr data-search="920 traffic light 交通訊號燈"><td class="dataset-id">920</td><td lang="en">traffic light</td><td>交通訊號燈</td></tr>
+<tr data-search="921 dust jacket 防塵罩"><td class="dataset-id">921</td><td lang="en">dust jacket</td><td>防塵罩</td></tr>
+<tr data-search="922 menu 選單"><td class="dataset-id">922</td><td lang="en">menu</td><td>選單</td></tr>
+<tr data-search="923 plate 盤子"><td class="dataset-id">923</td><td lang="en">plate</td><td>盤子</td></tr>
+<tr data-search="924 guacamole 牛油果醬"><td class="dataset-id">924</td><td lang="en">guacamole</td><td>牛油果醬</td></tr>
+<tr data-search="925 consomme 清燉肉湯"><td class="dataset-id">925</td><td lang="en">consomme</td><td>清燉肉湯</td></tr>
+<tr data-search="926 hot pot 火鍋"><td class="dataset-id">926</td><td lang="en">hot pot</td><td>火鍋</td></tr>
+<tr data-search="927 trifle 果醬鬆糕"><td class="dataset-id">927</td><td lang="en">trifle</td><td>果醬鬆糕</td></tr>
+<tr data-search="928 ice cream 冰淇淋"><td class="dataset-id">928</td><td lang="en">ice cream</td><td>冰淇淋</td></tr>
+<tr data-search="929 ice pop 冰棒"><td class="dataset-id">929</td><td lang="en">ice pop</td><td>冰棒</td></tr>
+<tr data-search="930 baguette 法棍"><td class="dataset-id">930</td><td lang="en">baguette</td><td>法棍</td></tr>
+<tr data-search="931 bagel 百吉餅"><td class="dataset-id">931</td><td lang="en">bagel</td><td>百吉餅</td></tr>
+<tr data-search="932 pretzel 椒鹽脆餅"><td class="dataset-id">932</td><td lang="en">pretzel</td><td>椒鹽脆餅</td></tr>
+<tr data-search="933 cheeseburger 芝士漢堡"><td class="dataset-id">933</td><td lang="en">cheeseburger</td><td>芝士漢堡</td></tr>
+<tr data-search="934 hot dog 熱狗"><td class="dataset-id">934</td><td lang="en">hot dog</td><td>熱狗</td></tr>
+<tr data-search="935 mashed potato 土豆泥"><td class="dataset-id">935</td><td lang="en">mashed potato</td><td>土豆泥</td></tr>
+<tr data-search="936 cabbage 捲心菜"><td class="dataset-id">936</td><td lang="en">cabbage</td><td>捲心菜</td></tr>
+<tr data-search="937 broccoli 西蘭花"><td class="dataset-id">937</td><td lang="en">broccoli</td><td>西蘭花</td></tr>
+<tr data-search="938 cauliflower 花椰菜"><td class="dataset-id">938</td><td lang="en">cauliflower</td><td>花椰菜</td></tr>
+<tr data-search="939 zucchini 西葫蘆"><td class="dataset-id">939</td><td lang="en">zucchini</td><td>西葫蘆</td></tr>
+<tr data-search="940 spaghetti squash 意麵南瓜"><td class="dataset-id">940</td><td lang="en">spaghetti squash</td><td>意麵南瓜</td></tr>
+<tr data-search="941 acorn squash 綠色小南瓜"><td class="dataset-id">941</td><td lang="en">acorn squash</td><td>綠色小南瓜</td></tr>
+<tr data-search="942 butternut squash 南瓜"><td class="dataset-id">942</td><td lang="en">butternut squash</td><td>南瓜</td></tr>
+<tr data-search="943 cucumber 黃瓜"><td class="dataset-id">943</td><td lang="en">cucumber</td><td>黃瓜</td></tr>
+<tr data-search="944 artichoke 洋薊"><td class="dataset-id">944</td><td lang="en">artichoke</td><td>洋薊</td></tr>
+<tr data-search="945 bell pepper 甜椒"><td class="dataset-id">945</td><td lang="en">bell pepper</td><td>甜椒</td></tr>
+<tr data-search="946 cardoon 刺棘薊"><td class="dataset-id">946</td><td lang="en">cardoon</td><td>刺棘薊</td></tr>
+<tr data-search="947 mushroom 蘑菇"><td class="dataset-id">947</td><td lang="en">mushroom</td><td>蘑菇</td></tr>
+<tr data-search="948 granny smith 澳洲青苹"><td class="dataset-id">948</td><td lang="en">Granny Smith</td><td>澳洲青苹</td></tr>
+<tr data-search="949 strawberry 草莓"><td class="dataset-id">949</td><td lang="en">strawberry</td><td>草莓</td></tr>
+<tr data-search="950 orange 橘子"><td class="dataset-id">950</td><td lang="en">orange</td><td>橘子</td></tr>
+<tr data-search="951 lemon 檸檬"><td class="dataset-id">951</td><td lang="en">lemon</td><td>檸檬</td></tr>
+<tr data-search="952 fig 無花果"><td class="dataset-id">952</td><td lang="en">fig</td><td>無花果</td></tr>
+<tr data-search="953 pineapple 菠蘿"><td class="dataset-id">953</td><td lang="en">pineapple</td><td>菠蘿</td></tr>
+<tr data-search="954 banana 香蕉"><td class="dataset-id">954</td><td lang="en">banana</td><td>香蕉</td></tr>
+<tr data-search="955 jackfruit 菠蘿蜜"><td class="dataset-id">955</td><td lang="en">jackfruit</td><td>菠蘿蜜</td></tr>
+<tr data-search="956 custard apple 番荔枝"><td class="dataset-id">956</td><td lang="en">custard apple</td><td>番荔枝</td></tr>
+<tr data-search="957 pomegranate 石榴"><td class="dataset-id">957</td><td lang="en">pomegranate</td><td>石榴</td></tr>
+<tr data-search="958 hay 乾草"><td class="dataset-id">958</td><td lang="en">hay</td><td>乾草</td></tr>
+<tr data-search="959 carbonara 培根蛋醬義大利麵"><td class="dataset-id">959</td><td lang="en">carbonara</td><td>培根蛋醬義大利麵</td></tr>
+<tr data-search="960 chocolate syrup 巧克力醬"><td class="dataset-id">960</td><td lang="en">chocolate syrup</td><td>巧克力醬</td></tr>
+<tr data-search="961 dough 麵糰"><td class="dataset-id">961</td><td lang="en">dough</td><td>麵糰</td></tr>
+<tr data-search="962 meatloaf 肉卷"><td class="dataset-id">962</td><td lang="en">meatloaf</td><td>肉卷</td></tr>
+<tr data-search="963 pizza 披薩"><td class="dataset-id">963</td><td lang="en">pizza</td><td>披薩</td></tr>
+<tr data-search="964 pot pie 餡餅"><td class="dataset-id">964</td><td lang="en">pot pie</td><td>餡餅</td></tr>
+<tr data-search="965 burrito 捲餅"><td class="dataset-id">965</td><td lang="en">burrito</td><td>捲餅</td></tr>
+<tr data-search="966 red wine 紅葡萄酒"><td class="dataset-id">966</td><td lang="en">red wine</td><td>紅葡萄酒</td></tr>
+<tr data-search="967 espresso 意式濃縮咖啡"><td class="dataset-id">967</td><td lang="en">espresso</td><td>意式濃縮咖啡</td></tr>
+<tr data-search="968 cup 茶杯"><td class="dataset-id">968</td><td lang="en">cup</td><td>茶杯</td></tr>
+<tr data-search="969 eggnog 蛋酒"><td class="dataset-id">969</td><td lang="en">eggnog</td><td>蛋酒</td></tr>
+<tr data-search="970 alp 高山"><td class="dataset-id">970</td><td lang="en">alp</td><td>高山</td></tr>
+<tr data-search="971 bubble 泡泡"><td class="dataset-id">971</td><td lang="en">bubble</td><td>泡泡</td></tr>
+<tr data-search="972 cliff 懸崖"><td class="dataset-id">972</td><td lang="en">cliff</td><td>懸崖</td></tr>
+<tr data-search="973 coral reef 珊瑚礁"><td class="dataset-id">973</td><td lang="en">coral reef</td><td>珊瑚礁</td></tr>
+<tr data-search="974 geyser 間歇泉"><td class="dataset-id">974</td><td lang="en">geyser</td><td>間歇泉</td></tr>
+<tr data-search="975 lakeshore 湖邊"><td class="dataset-id">975</td><td lang="en">lakeshore</td><td>湖邊</td></tr>
+<tr data-search="976 promontory 岬角"><td class="dataset-id">976</td><td lang="en">promontory</td><td>岬角</td></tr>
+<tr data-search="977 shoal 沙洲"><td class="dataset-id">977</td><td lang="en">shoal</td><td>沙洲</td></tr>
+<tr data-search="978 seashore 沙灘"><td class="dataset-id">978</td><td lang="en">seashore</td><td>沙灘</td></tr>
+<tr data-search="979 valley 峽谷"><td class="dataset-id">979</td><td lang="en">valley</td><td>峽谷</td></tr>
+<tr data-search="980 volcano 火山"><td class="dataset-id">980</td><td lang="en">volcano</td><td>火山</td></tr>
+<tr data-search="981 baseball player 棒球運動員"><td class="dataset-id">981</td><td lang="en">baseball player</td><td>棒球運動員</td></tr>
+<tr data-search="982 bridegroom 新郎"><td class="dataset-id">982</td><td lang="en">bridegroom</td><td>新郎</td></tr>
+<tr data-search="983 scuba diver 潛水員"><td class="dataset-id">983</td><td lang="en">scuba diver</td><td>潛水員</td></tr>
+<tr data-search="984 rapeseed 油菜"><td class="dataset-id">984</td><td lang="en">rapeseed</td><td>油菜</td></tr>
+<tr data-search="985 daisy 雛菊"><td class="dataset-id">985</td><td lang="en">daisy</td><td>雛菊</td></tr>
+<tr data-search="986 yellow lady's slipper 黃色杓蘭"><td class="dataset-id">986</td><td lang="en">yellow lady's slipper</td><td>黃色杓蘭</td></tr>
+<tr data-search="987 corn 玉米"><td class="dataset-id">987</td><td lang="en">corn</td><td>玉米</td></tr>
+<tr data-search="988 acorn 橡子"><td class="dataset-id">988</td><td lang="en">acorn</td><td>橡子</td></tr>
+<tr data-search="989 rose hip 玫瑰果"><td class="dataset-id">989</td><td lang="en">rose hip</td><td>玫瑰果</td></tr>
+<tr data-search="990 horse chestnut seed 七葉樹果實"><td class="dataset-id">990</td><td lang="en">horse chestnut seed</td><td>七葉樹果實</td></tr>
+<tr data-search="991 coral fungus 珊瑚菌"><td class="dataset-id">991</td><td lang="en">coral fungus</td><td>珊瑚菌</td></tr>
+<tr data-search="992 agaric 木耳"><td class="dataset-id">992</td><td lang="en">agaric</td><td>木耳</td></tr>
+<tr data-search="993 gyromitra 鹿花菌"><td class="dataset-id">993</td><td lang="en">gyromitra</td><td>鹿花菌</td></tr>
+<tr data-search="994 stinkhorn mushroom 臭角菇"><td class="dataset-id">994</td><td lang="en">stinkhorn mushroom</td><td>臭角菇</td></tr>
+<tr data-search="995 earth star 地星"><td class="dataset-id">995</td><td lang="en">earth star</td><td>地星</td></tr>
+<tr data-search="996 hen-of-the-woods 野生舞茸"><td class="dataset-id">996</td><td lang="en">hen-of-the-woods</td><td>野生舞茸</td></tr>
+<tr data-search="997 bolete 牛肝菌"><td class="dataset-id">997</td><td lang="en">bolete</td><td>牛肝菌</td></tr>
+<tr data-search="998 ear 玉米棒子"><td class="dataset-id">998</td><td lang="en">ear</td><td>玉米棒子</td></tr>
+<tr data-search="999 toilet paper 衛生紙"><td class="dataset-id">999</td><td lang="en">toilet paper</td><td>衛生紙</td></tr></tbody></table></div><p class="dataset-empty" hidden>找不到符合的類別。</p></div></section>
+<section class="wrap section-tight dataset-sources"><span class="eyebrow">SOURCES / 資料來源</span><h2>清單怎麼整理？</h2><p>英文與編號以原教學資料夾的 <a href="yolo-demo/labels_coco.txt">COCO 清單</a>、<a href="yolo-demo/labels_ImageNet.txt">ImageNet 清單</a>為準。ImageNet 中文名稱參考 <a href="https://github.com/OFA-Sys/Chinese-CLIP/blob/master/datasets/ImageNet-1K/label_cn.txt" target="_blank" rel="noopener noreferrer">Chinese-CLIP 的 1,000 類中文標籤</a>，轉成臺灣常用繁體字詞；COCO 中文名稱由本站整理。兩份中文表都是學習輔助，生物與物件的譯名可能有不同叫法。</p><p>資料集用途與規模查核：<a href="https://cocodataset.org/#home" target="_blank" rel="noopener noreferrer">COCO 官方網站</a>、<a href="https://arxiv.org/abs/1405.0312" target="_blank" rel="noopener noreferrer">COCO 原始論文</a>、<a href="https://www.image-net.org/static_files/papers/imagenet_cvpr09.pdf" target="_blank" rel="noopener noreferrer">ImageNet 原始論文</a>、<a href="https://www.image-net.org/about.php" target="_blank" rel="noopener noreferrer">ImageNet 官方網站</a>、<a href="https://docs.ultralytics.com/datasets/classify/imagenet/" target="_blank" rel="noopener noreferrer">Ultralytics ImageNet-1k 說明</a>。</p></section></section><!-- DATASETS:END --></main>
+<footer class="footer"><div class="wrap"><div class="footer-inner"><div><a class="brand" href="index.html"><span class="brand-mark">Y</span><span>YOLO LAB<small>VISION FIELD NOTES</small></span></a><p>給高中生的 YOLO × Python 教材。先理解概念，再用程式做實驗。</p></div><nav class="footer-nav" aria-label="頁尾導覽"><a href="knowledge.html">基礎知識</a><a href="setup.html">環境準備</a><a href="results.html">讀懂結果</a><a href="demos.html">YOLO26 範例庫</a><a href="parameters.html">參數與語法</a><a href="faq.html" aria-current="page">常見問題</a></nav></div><div class="footer-bottom"><span>YOLO LAB / LEARN BY OBSERVING</span><span>本站不收集練習資料</span></div></div></footer>
+</body></html>

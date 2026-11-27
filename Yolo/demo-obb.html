@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="用可旋轉的框表示傾斜物件，適合俯視影像與方向各異的物體。"><title>旋轉框偵測範例｜YOLO LAB</title><link rel="stylesheet" href="assets/css/site.css"><script defer src="assets/js/site.js"></script></head><body>
+<a class="skip-link" href="#main">跳到主要內容</a><header class="site-header"><div class="header-inner"><a class="brand" href="index.html" aria-label="YOLO LAB 首頁"><img class="school-logo" src="https://www.nths.kh.edu.tw/images/nths_s.png" alt="楠梓高中校徽"><span>YOLO LAB<small>VISION FIELD NOTES</small></span></a><button class="menu-toggle" type="button" aria-label="開啟選單" aria-expanded="false" aria-controls="main-nav"><span></span></button><nav class="nav" id="main-nav" aria-label="主要導覽"><a href="index.html">首頁</a><a href="knowledge.html">基礎知識</a><a href="setup.html">環境準備</a><a href="predict.html">圖片偵測</a><a href="results.html">讀懂結果</a><a href="practice.html">練習任務</a><a href="demos.html" aria-current="page">範例庫</a><a href="parameters.html">參數與語法</a><a href="faq.html">常見問題</a></nav></div></header>
+<main id="main"><div class="wrap page-hero"><div class="breadcrumb"><a href="index.html">首頁</a> / <a href="demos.html">範例庫</a> / 旋轉框偵測</div><span class="eyebrow">YOLO26 / ORIENTED BOXES</span><h1>旋轉框偵測<br><span class="accent">動手看結果。</span></h1><p class="lead">用可旋轉的框表示傾斜物件，適合俯視影像與方向各異的物體。</p></div><div class="wrap demo-layout"><aside class="toc" aria-label="本頁目錄"><span class="toc-label">本頁內容</span><a href="#media">對應素材</a><a href="#code-1">機場俯視圖片</a><a href="#code-2">影片旋轉框偵測</a><a href="#tips">學習提示</a></aside><article class="lesson-content"><section class="section-tight" id="media"><span class="eyebrow">SOURCE MEDIA</span><h2>對應素材</h2><div class="demo-media-grid"><figure class="demo-media"><img src="yolo-demo/demo03.jpg" alt="機場俯視" loading="lazy"><figcaption><span><b>機場俯視</b><small>demo03.jpg · 0.7 MB</small></span><a class="download-link" href="yolo-demo/demo03.jpg" download="demo03.jpg">下載素材 <span aria-hidden="true">↓</span></a></figcaption></figure><figure class="demo-media"><video controls preload="metadata" aria-label="分割／OBB 練習影片"><source src="yolo-demo/video06.mp4" type="video/mp4">你的瀏覽器不支援影片播放，請使用下載連結。</video><figcaption><span><b>分割／OBB 練習影片</b><small>video06.mp4 · 17.2 MB</small></span><a class="download-link" href="yolo-demo/video06.mp4" download="video06.mp4">下載素材 <span aria-hidden="true">↓</span></a></figcaption></figure></div></section><section class="demo-script" id="code-1"><div class="demo-script-head"><div><span class="eyebrow">圖片 / 01</span><h2>機場俯視圖片</h2><p>讀取 demo03.jpg，印出旋轉框的類別與四個角點。</p></div><div class="demo-script-action"><a class="download-link" href="yolo-demo/obb_img.py" download="obb_img.py">下載 .py <span aria-hidden="true">↓</span></a></div></div><div class="demo-require">搭配：<strong>demo03.jpg</strong> · 在檔案所在資料夾執行 <code>uv run python obb_img.py</code></div><div class="code-block"><div class="code-head"><span>PYTHON / obb_img.py</span><button class="copy-button" type="button">複製程式碼</button></div><pre><code>&quot;&quot;&quot;YOLO26：偵測圖片中的旋轉邊界框。&quot;&quot;&quot;
+import cv2
+from ultralytics import YOLO
+
+# 先切換到程式與圖片所在資料夾；旋轉框適合傾斜的物件。
+model = YOLO(&quot;yolo26n-obb.pt&quot;)
+result = model.predict(&quot;demo03.jpg&quot;, verbose=False)[0]
+
+# 沒有偵測到旋轉框時 obb 可能是 None。
+if result.obb is not None:
+    for box in result.obb:
+        # xyxyxyxy 依序提供旋轉框四個角的座標。
+        print(result.names[int(box.cls[0])], box.xyxyxyxy[0].tolist())
+else:
+    print(&quot;沒有找到旋轉邊界框&quot;)
+
+# 將旋轉框畫在圖片上。
+cv2.imshow(&quot;YOLO26 OBB&quot;, result.plot())
+cv2.waitKey(0)
+cv2.destroyAllWindows()</code></pre></div></section><section class="demo-script" id="code-2"><div class="demo-script-head"><div><span class="eyebrow">影片 / 02</span><h2>影片旋轉框偵測</h2><p>逐幀偵測 video06.mp4，觀察旋轉框的方向。</p></div><div class="demo-script-action"><a class="download-link" href="yolo-demo/obb_cam.py" download="obb_cam.py">下載 .py <span aria-hidden="true">↓</span></a></div></div><div class="demo-require">搭配：<strong>video06.mp4</strong> · 在檔案所在資料夾執行 <code>uv run python obb_cam.py</code></div><div class="code-block"><div class="code-head"><span>PYTHON / obb_cam.py</span><button class="copy-button" type="button">複製程式碼</button></div><pre><code>&quot;&quot;&quot;YOLO26：對影片做旋轉框偵測；按 q 結束。&quot;&quot;&quot;
+import cv2
+from ultralytics import YOLO
+
+# 先切換到程式與影片所在資料夾，逐幀尋找傾斜的物件。
+model = YOLO(&quot;yolo26n-obb.pt&quot;)
+cap = cv2.VideoCapture(&quot;video06.mp4&quot;)
+if not cap.isOpened():
+    raise FileNotFoundError(&quot;無法開啟影片：video06.mp4&quot;)
+
+try:
+    while True:
+        ok, frame = cap.read()
+        if not ok:
+            break
+        result = model.predict(frame, verbose=False)[0]
+        # 有旋轉框時才逐一讀取類別名稱。
+        if result.obb is not None:
+            for box in result.obb:
+                print(result.names[int(box.cls[0])])
+        cv2.imshow(&quot;YOLO26 OBB&quot;, result.plot())
+        if cv2.waitKey(1) &amp; 0xFF == ord(&quot;q&quot;):
+            break
+finally:
+    # 關閉影片檔與顯示視窗。
+    cap.release()
+    cv2.destroyAllWindows()</code></pre></div></section><section class="section-tight"><h2>讀懂攝影機與影片流程</h2><p>一張影格就是一張圖片。cap.read() 同時回傳是否成功與影像；讀不到就用 break 離開。waitKey 處理視窗事件與按鍵，結束時 release 釋放來源，destroyAllWindows 關閉視窗。</p><p><a href="parameters.html#video">逐行理解影片語法 →</a> · <a href="faq.html#camera">排查鏡頭與視窗問題 →</a></p></section><section id="tips" class="section-tight"><div class="callout callout-blue"><h3>看完程式後，想一想</h3><p>OBB 結果儲存在 result.obb，四個角點可由 xyxyxyxy 讀取。</p></div><p class="small">模型：<code class="inline-code">yolo26n-obb.pt</code>。本頁程式依照 <a href="https://docs.ultralytics.com/tasks/obb/" target="_blank" rel="noopener noreferrer">Ultralytics 官方文件 ↗</a> 更新。首次執行會下載 YOLO26 權重，請先完成 <a href="setup.html">uv 環境準備</a>，並執行 <code class="inline-code">uv add opencv-python numpy</code> 以使用 OpenCV 範例。</p><div class="page-next"><span>YOLO26 / ORIENTED BOXES</span><a href="demos.html">返回範例庫 →</a></div></section></article></div></main>
+<footer class="footer"><div class="wrap"><div class="footer-inner"><div><a class="brand" href="index.html"><span class="brand-mark">Y</span><span>YOLO LAB<small>VISION FIELD NOTES</small></span></a><p>給高中生的 YOLO × Python 教材。範例與媒體可在本站下載，模型介面依 Ultralytics 官方文件整理。</p></div><nav class="footer-nav" aria-label="頁尾導覽"><a href="knowledge.html">基礎知識</a><a href="setup.html">環境準備</a><a href="practice.html">練習任務</a><a href="demos.html">YOLO26 範例庫</a><a href="parameters.html">參數與語法</a><a href="faq.html">常見問題</a><a href="https://docs.ultralytics.com/" target="_blank" rel="noopener noreferrer">官方文件 ↗</a></nav></div><div class="footer-bottom"><span>YOLO LAB / LEARN BY OBSERVING</span><span>本站不收集練習資料</span></div></div></footer>
+</body></html>
