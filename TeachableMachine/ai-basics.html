@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="給高中生的 AI 入門：理解資料、標籤、模型與預測，並完成簡短的概念練習。">
-  <title>認識 AI｜AI 實驗手冊</title>
+  <title>Teachable Machine影像辨識初心者</title>
   <link rel="stylesheet" href="styles.css">
   <script src="script.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳到主要內容</a>
-  <header class="site-header"><div class="header-inner"><a class="brand" href="index.html" aria-label="AI 實驗手冊首頁"><span class="brand-mark" aria-hidden="true">[↗]</span><span>AI 實驗手冊<small>TEACHABLE MACHINE LAB</small></span></a><nav class="main-nav" aria-label="主要導覽"><a class="nav-home" href="index.html#route">學習路線</a><details class="nav-lessons"><summary>選擇單元 <span aria-hidden="true">⌄</span></summary><div class="nav-menu"><a href="ai-basics.html" aria-current="page">01 認識 AI</a><a href="first-training.html">02 第一次訓練</a><a href="project-types.html">03 三種專案</a><a href="model-testing.html">04 模型判錯與改進</a><a href="training-parameters.html">05 進階訓練參數</a><a href="export-formats.html">06 模型匯出格式</a><a href="responsible-ai.html">07 負責任使用 AI</a><a href="final-challenge.html">08 成果挑戰</a></div></details></nav></div></header>
+  <header class="site-header"><div class="header-inner"><a class="brand" href="index.html" aria-label="AI 實驗手冊首頁"><img src="../nths.png" width="44" height="36" alt="楠梓高中校徽"><span>影像辨識初心者<small>TEACHABLE MACHINE LAB</small></span></a><nav class="main-nav" aria-label="主要導覽"><a class="nav-home" href="index.html#route">學習路線</a><details class="nav-lessons"><summary>選擇單元 <span aria-hidden="true">⌄</span></summary><div class="nav-menu"><a href="ai-basics.html" aria-current="page">01 認識 AI</a><a href="first-training.html">02 第一次訓練</a><a href="project-types.html">03 三種專案</a><a href="model-testing.html">04 模型判錯與改進</a><a href="training-parameters.html">05 進階訓練參數</a><a href="export-formats.html">06 模型匯出格式</a><a href="responsible-ai.html">07 負責任使用 AI</a><a href="final-challenge.html">08 成果挑戰</a></div></details></nav></div></header>
   <main id="main" class="lesson-page wrap">
     <aside class="lesson-sidebar" aria-label="本頁目錄"><div class="sidebar-inner"><p>單元 01 / 概念</p><a href="#question">先想一想</a><a href="#four-words">四個關鍵詞</a><a href="#exercise">概念練習</a><a href="#classroom">課堂活動</a><a class="sidebar-back" href="index.html">← 回學習路線</a></div></aside>
     <article class="lesson-content">
@@ -21,14 +21,14 @@
       <section class="lesson-section" aria-labelledby="lesson-video-title">
         <h2 id="lesson-video-title">從貓與狗的影像辨識看懂 AI 模型訓練流程</h2>
         <iframe class="lesson-video"
-          src="https://www.youtube-nocookie.com/embed/pHvwwAMRMmU"
+          src="https://www.youtube-nocookie.com/embed/aMuqVzIUac8"
           title="從貓與狗的影像辨識看懂 AI 模型訓練流程"
           width="560" height="315"
           loading="lazy"
           referrerpolicy="strict-origin-when-cross-origin"
           allow="encrypted-media; picture-in-picture"
           allowfullscreen></iframe>
-        <p><a href="https://youtu.be/pHvwwAMRMmU">在 YouTube 上觀看</a></p>
+        <p><a href="https://youtu.be/aMuqVzIUac8">在 YouTube 上觀看</a></p>
       </section>
       <section class="lesson-section" id="question"><p class="section-index">01 / 先預測</p><h2>看過很多「剪刀」，就一定認得剪刀手勢嗎？</h2><p>想像模型只看過白色背景上的剪刀手勢照片。訓練後，換到深色背景並稍微轉動手，它還能認得嗎？先在心裡選一個答案，再往下讀。</p><div class="thought-card"><span class="thought-mark" aria-hidden="true">?</span><div><strong>先不要急著求正解</strong><p>關鍵在於：訓練資料是否涵蓋模型將來會遇到的情境。</p></div></div></section>
       <section class="lesson-section" id="four-words"><p class="section-index">02 / 建立概念</p><h2>用四個詞看懂一個模型</h2><div class="concept-grid"><div class="concept-card"><span>01</span><h3>資料</h3><p>給模型觀察的範例，例如剪刀、石頭、布三種手勢照片。</p></div><div class="concept-card"><span>02</span><h3>標籤</h3><p>每張範例的正確類別，例如「剪刀」「石頭」或「布」。</p></div><div class="concept-card"><span>03</span><h3>模型</h3><p>從範例中學到規律，並用這些規律處理新輸入的系統。</p></div><div class="concept-card"><span>04</span><h3>預測</h3><p>模型面對沒看過的照片時，給出的類別判斷。</p></div></div><div class="formula-line"><span>帶標籤的資料</span><span aria-hidden="true">→</span><span>訓練模型</span><span aria-hidden="true">→</span><span>測試新資料</span></div><p>這是<strong>監督式學習</strong>的一個例子。模型可能抓到手指形狀，也可能不小心把背景顏色當成線索，所以要用新情境測試。</p></section>
