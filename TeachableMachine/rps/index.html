@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#fff6ec" />
+  <meta name="description" content="用鏡頭手勢跟電腦猜拳的繁體中文小遊戲，影像只在瀏覽器處理。" />
+  <title>猜拳快手 · 鏡頭猜拳</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true">
+    <span class="blob blob-a"></span>
+    <span class="blob blob-b"></span>
+    <span class="blob blob-c"></span>
+    <span class="dots"></span>
+  </div>
+
+  <header class="site-header">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">✊</div>
+      <div class="brand-text">
+        <h1>猜拳快手</h1>
+        <p>用鏡頭出拳，和電腦一決高下</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="status-pill" id="statusPill" data-state="loading" role="status" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="statusText">正在載入模型…</span>
+      </div>
+      <div class="test-pill" id="testPill" hidden>🧪 測試模式</div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="card camera-card" aria-labelledby="cameraTitle">
+      <div class="card-head">
+        <h2 id="cameraTitle">你的鏡頭</h2>
+        <span class="privacy">🔒 影像只在瀏覽器處理，不會上傳</span>
+      </div>
+
+      <div class="stage" id="stage">
+        <video id="video" playsinline muted autoplay aria-label="鏡頭預覽畫面"></video>
+        <canvas id="snapshot" class="snapshot" hidden aria-label="本回合擷取的影像"></canvas>
+
+        <div class="stage-placeholder" id="placeholder">
+          <div class="ph-icon" aria-hidden="true">📷</div>
+          <p class="ph-title" id="phTitle">鏡頭尚未開啟</p>
+          <p class="ph-sub" id="phSub">按下方「開啟鏡頭」開始，記得允許瀏覽器使用攝影機。</p>
+        </div>
+
+        <div class="stage-badge" id="stageBadge">待機</div>
+        <div class="countdown" id="countdown" aria-hidden="true"></div>
+        <div class="flash" id="flash" aria-hidden="true"></div>
+      </div>
+
+      <div class="controls">
+        <button class="btn btn-primary" id="openCamBtn" type="button" disabled>📷 開啟鏡頭</button>
+        <button class="btn btn-primary" id="throwBtn" type="button" disabled>✊ 出拳</button>
+        <button class="btn btn-primary" id="againBtn" type="button" hidden>🔁 再玩一局</button>
+        <button class="btn btn-ghost btn-danger" id="endBtn" type="button" disabled>■ 結束遊戲</button>
+      </div>
+
+      <div class="error-card" id="errorCard" role="alert" hidden>
+        <h3 id="errorTitle"></h3>
+        <p id="errorDesc"></p>
+        <ol id="errorSteps"></ol>
+        <button class="btn btn-soft" id="errorRetryBtn" type="button">重試</button>
+      </div>
+
+      <div class="rules" aria-label="猜拳規則">
+        <span class="rules-title">玩法</span>
+        <span>✌️ 剪刀勝布</span>
+        <span>✋ 布勝石頭</span>
+        <span>✊ 石頭勝剪刀</span>
+        <span>相同即平手</span>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="card score-card" aria-labelledby="scoreTitle">
+        <div class="card-head">
+          <h2 id="scoreTitle">累計比分</h2>
+          <button class="link-btn" id="resetBtn" type="button">重新開始</button>
+        </div>
+        <div class="scoreboard">
+          <div class="score-col you">
+            <span class="score-label">你</span>
+            <strong id="youScore">0</strong>
+          </div>
+          <div class="score-colon" aria-hidden="true">:</div>
+          <div class="score-col cpu">
+            <span class="score-label">電腦</span>
+            <strong id="cpuScore">0</strong>
+          </div>
+        </div>
+        <div class="score-meta">
+          <span>第 <b id="roundNum">0</b> 回合</span>
+          <span>平手 <b id="drawScore">0</b> 次</span>
+        </div>
+      </section>
+
+      <section class="card result-card" id="resultCard" aria-labelledby="resultTitle">
+        <div class="card-head">
+          <h2 id="resultTitle">這一局，誰贏？</h2>
+          <span class="confidence-label" id="confidenceLabel">等待出拳</span>
+        </div>
+
+        <div class="moves">
+          <div class="move">
+            <span class="move-tag">你</span>
+            <span class="move-emoji" id="youEmoji">❔</span>
+            <span class="move-name" id="youName">—</span>
+          </div>
+          <div class="vs" aria-hidden="true">VS</div>
+          <div class="move">
+            <span class="move-tag">電腦</span>
+            <span class="move-emoji" id="cpuEmoji">❔</span>
+            <span class="move-name" id="cpuName">—</span>
+          </div>
+        </div>
+
+        <div class="verdict" id="verdict" aria-live="polite">
+          <p class="verdict-main" id="verdictMain">按「出拳」開始這一回合</p>
+          <p class="verdict-sub" id="verdictSub">倒數三秒結束時，會擷取一張影像來辨識。</p>
+        </div>
+
+        <div class="confidence" id="confidenceWrap">
+          <div class="confidence-top">
+            <span>最高分標籤：<b id="topLabel">—</b></span>
+            <span id="topScore">—</span>
+          </div>
+          <div class="meter" role="presentation"><span id="meterFill"></span></div>
+          <div class="prob-detail" id="probDetail"></div>
+        </div>
+      </section>
+
+      <section class="card history-card" aria-labelledby="historyTitle">
+        <div class="card-head">
+          <h2 id="historyTitle">對戰紀錄</h2>
+          <span class="muted" id="historyCount">0 回合</span>
+        </div>
+        <ul class="history" id="historyList">
+          <li class="empty" id="historyEmpty">還沒有紀錄，出第一拳吧！</li>
+        </ul>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <span id="modelInfo">模型載入中…</span>
+    <span>影像不會離開你的裝置</span>
+  </footer>
+
+  <script src="vendor/tf.min.js"></script>
+  <script src="vendor/teachablemachine-image.min.js"></script>
+  <script src="game-logic.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

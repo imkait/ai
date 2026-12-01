@@ -1,11 +1,88 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="設計一個 Teachable Machine 分類模型，記錄假設、測試、失敗與改進，完成高中生 AI 入門成果挑戰。"><title>Teachable Machine影像辨識初心者</title><link rel="stylesheet" href="styles.css"><script src="script.js" defer></script></head>
-<body><a class="skip-link" href="#main">跳到主要內容</a><header class="site-header"><div class="header-inner"><a class="brand" href="index.html" aria-label="AI 實驗手冊首頁"><img src="../nths.png" width="44" height="36" alt="楠梓高中校徽"><span>影像辨識初心者<small>TEACHABLE MACHINE LAB</small></span></a><nav class="main-nav" aria-label="主要導覽"><a class="nav-home" href="index.html#route">學習路線</a><details class="nav-lessons"><summary>選擇單元 <span aria-hidden="true">⌄</span></summary><div class="nav-menu"><a href="ai-basics.html">01 認識 AI</a><a href="first-training.html">02 第一次訓練</a><a href="project-types.html">03 三種專案</a><a href="model-testing.html">04 模型判錯與改進</a><a href="training-parameters.html">05 進階訓練參數</a><a href="export-formats.html">06 模型匯出格式</a><a href="responsible-ai.html">07 負責任使用 AI</a><a href="final-challenge.html" aria-current="page">08 成果挑戰</a></div></details></nav></div></header>
-<main id="main" class="lesson-page wrap"><aside class="lesson-sidebar" aria-label="本頁目錄"><div class="sidebar-inner"><p>單元 08 / 成果</p><a href="#mission">任務</a><a href="#worksheet">紀錄單</a><a href="#share">分享重點</a><a href="#classroom">課堂活動</a><a class="sidebar-back" href="index.html#route">← 回學習路線</a></div></aside><article class="lesson-content">
-<div class="lesson-kicker"><span>UNIT 08</span><span>約 35–50 分鐘</span></div><h1>成果挑戰：<br><em>做一個能被質疑的模型。</em></h1><p class="lesson-intro">好的作品不只展示「它分得出來」，還能說清楚資料如何蒐集、在哪裡失敗，以及你做了什麼改進。請選一個安全、可測試的分類問題。</p><div class="learning-goals"><strong>完成後，你可以</strong><ul><li>展示一個自行設計的圖片、聲音或姿勢分類模型。</li><li>用測試證據解釋模型的限制與改進。</li></ul></div>
-<section class="lesson-section" id="mission"><p class="section-index">01 / 任務</p><h2>設計、訓練、測試、再改一次</h2><ol class="step-list"><li><span>01</span><div><h3>選題與假設</h3><p>選擇兩個或以上可清楚區分的類別，寫下你認為模型會依靠的線索。</p></div></li><li><span>02</span><div><h3>蒐集與訓練</h3><p>蒐集不涉及個資的範例；盡量讓各類涵蓋不同情境，再訓練第一版。</p></div></li><li><span>03</span><div><h3>設計新情境測試</h3><p>使用訓練時沒用過的範例，至少改變一個條件，記錄一個成功與一個失敗或不穩定的例子。</p></div></li><li><span>04</span><div><h3>提出並驗證改進</h3><p>補資料或調整一項訓練設定，說明你為什麼這樣改，再用同一批測試情境比較。</p></div></li></ol></section>
-<section class="lesson-section" id="worksheet"><p class="section-index">02 / 紀錄</p><h2>把推理留下來</h2><p>用自己的筆記、紙張或老師提供的紀錄單，依下列欄位整理。此網頁不會儲存內容。</p><div class="worksheet"><div><b>研究問題</b><span>我的模型要區分什麼？為什麼選這種專案？</span></div><div><b>資料設計</b><span>每個類別有哪些範例？刻意涵蓋哪些變化？</span></div><div><b>測試情境</b><span>哪個條件和訓練時不同？我原本預測會怎樣？</span></div><div><b>觀察結果</b><span>哪些判對、哪些判錯或不穩定？有沒有高分卻判錯？</span></div><div><b>改進與再測</b><span>我改了什麼？哪些結果變好、哪些沒有？</span></div><div><b>使用界線</b><span>這個模型不適合用來做什麼決定？</span></div></div></section>
-<section class="lesson-section" id="share"><p class="section-index">03 / 分享</p><h2>用三分鐘說出最重要的發現</h2><div class="reflection-list"><p><span>1</span>我想解決的問題與選用的資料是什麼？</p><p><span>2</span>最有意思的一次判錯告訴我什麼？</p><p><span>3</span>改進後仍有哪些限制？</p></div><div class="explain-box"><strong>評量重點</strong><p>看問題是否清楚、測試是否公平、解釋是否有證據，以及是否顧及隱私與使用界線；不是只比誰的分數最高。</p></div></section>
-<details class="classroom-panel" id="classroom"><summary><span><small>FOR CLASS / 課堂活動</small><strong>模型展示與同儕提問</strong></span><span class="details-icon" aria-hidden="true">＋</span></summary><div class="classroom-body"><p>每組展示模型與一個失敗案例。觀眾至少提出一個「如果換了某個條件，會怎樣？」的測試問題。</p><ol><li>展示組先說明訓練資料與測試方法。</li><li>其他組提出新情境，展示組先預測再實測。</li><li>全班討論哪些結論有證據支持，哪些還只是猜測。</li></ol><p class="teacher-note">可安排一至兩節課。教師可依選題難度調整時間，保留討論與改進的機會。</p></div></details>
-<nav class="lesson-next" aria-label="回到學習路線"><span>完成 / 下一個問題由你提出</span><a href="index.html#route">回學習路線 <span aria-hidden="true">↗</span></a></nav>
-</article></main><footer class="site-footer"><div class="wrap footer-inner"><span>AI 實驗手冊 / Teachable Machine 入門</span><span>從觀察開始，練習對 AI 提出好問題。</span></div></footer></body></html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="學習用 AI Agent 將剪刀、石頭、布的 TensorFlow.js 模型部署成可試玩的猜拳網頁。"><title>模型部署｜Teachable Machine 影像辨識初心者</title><link rel="stylesheet" href="styles.css"><script src="script.js" defer></script></head>
+<body><a class="skip-link" href="#main">跳到主要內容</a><header class="site-header"><div class="header-inner"><a class="brand" href="index.html" aria-label="AI 實驗手冊首頁"><img src="../nths.png" width="44" height="36" alt="楠梓高中校徽"><span>影像辨識初心者<small>TEACHABLE MACHINE LAB</small></span></a><nav class="main-nav" aria-label="主要導覽"><a class="nav-home" href="index.html#route">學習路線</a><details class="nav-lessons"><summary>選擇單元 <span aria-hidden="true">⌄</span></summary><div class="nav-menu"><a href="ai-basics.html">01 認識 AI</a><a href="first-training.html">02 第一次訓練</a><a href="project-types.html">03 三種專案</a><a href="model-testing.html">04 模型判錯與改進</a><a href="training-parameters.html">05 進階訓練參數</a><a href="export-formats.html">06 模型匯出格式</a><a href="responsible-ai.html">07 負責任使用 AI</a><a href="final-challenge.html" aria-current="page">08 模型部署</a></div></details></nav></div></header>
+<main id="main" class="lesson-page wrap">
+  <aside class="lesson-sidebar" aria-label="本頁目錄"><div class="sidebar-inner">
+    <p>單元 08 / 模型部署</p>
+    <a href="#prepare">準備模型</a><a href="#agent">交代任務</a><a href="#online">線上模型 × 網頁版 AI</a><a href="#test">試玩與除錯</a><a href="#publish">發布作品</a>
+    <a href="#example">猜拳遊戲範例</a>
+    <a class="sidebar-back" href="index.html#route">← 回學習路線</a>
+  </div></aside>
+  <article class="lesson-content">
+    <div class="lesson-kicker"><span>UNIT 08</span><span>約 35–50 分鐘</span></div>
+    <h1>模型部署</h1>
+    <p class="lesson-intro">你在鏡頭前比出剪刀，電腦出了布。誰知道你比的是剪刀？誰決定你贏了？這一課要用自己的 TensorFlow.js 模型辨認手勢，再請 AI Agent 把辨識結果接到猜拳規則，做出同學也能玩的網頁。</p>
+
+    <p>使用編輯器裡的 AI Agent，可從「準備模型」開始。使用網頁版語言模型，可直接跳到<a href="#online">「用模型網址產生單一 HTML」</a>。</p>
+    <section id="prepare" class="lesson-section">
+      <p class="section-index">01 / 準備模型</p><h2>讓 Agent 找得到你訓練的模型</h2>
+      <ol class="step-list">
+        <li><span>01</span><div><h3>匯出圖片模型</h3><p>開啟先前訓練的剪刀、石頭、布專案，在預覽區各比一次手勢，確認三個類別名稱和手勢對得上。點選「匯出模型」，選 TensorFlow.js，再下載模型。操作可對照<a href="export-formats.html">單元 06 的匯出說明</a>。</p></div></li>
+        <li><span>02</span><div><h3>建立猜拳專案資料夾</h3><p>建立 <code>rps-game</code> 資料夾，在裡面新增 <code>model</code>。把下載的壓縮檔解開，將 <code>model.json</code>、<code>metadata.json</code> 和所有 <code>.bin</code> 權重檔直接放進 <code>model</code>，保留原檔名。</p></div></li>
+        <li><span>03</span><div><h3>核對出拳標籤</h3><p>用編輯器開啟 <code>rps-game</code>，查看 <code>model/metadata.json</code> 的 <code>labels</code>。如果名稱是 Class 1、Class 2、Class 3，請回到訓練專案確認各自代表的手勢，把對照寫給 Agent。</p></div></li>
+      </ol>
+    </section>
+
+    <section id="agent" class="lesson-section">
+      <p class="section-index">02 / 交代任務</p><h2>把模型、玩法和驗收條件交給 AI Agent</h2>
+      <p>在開啟 <code>rps-game</code> 的編輯器裡啟動 AI Agent。複製下面的提示詞，把方括號換成你的實際標籤，再送出。</p>
+      <div class="explain-box">
+        <div class="prompt-actions">
+          <span id="copy-status" role="status"></span>
+          <button type="button" data-copy="agent-prompt">複製提示詞</button>
+        </div>
+        <blockquote id="agent-prompt">
+        <p>請在目前資料夾用 HTML、CSS 和 JavaScript 做一個繁體中文猜拳網頁。請用 Teachable Machine 圖片函式庫載入 model/ 內的 TensorFlow.js 模型。剪刀對應標籤「剪刀」、石頭對應「石頭」、布對應「布」。</p>
+        <p>玩家按「開啟鏡頭」後顯示預覽。按「出拳」時倒數三秒，取結束時的一張影像辨識。顯示最高分的標籤與分數；低於 80% 就提示重新出拳，這次不計分。影像只在瀏覽器處理，結束遊戲時關閉鏡頭。</p>
+        <p>每回合讓電腦獨立隨機出拳。剪刀勝布、布勝石頭、石頭勝剪刀，相同為平手。顯示雙方出拳、勝負與累計比分，每回合只結算一次。提供「再玩一局」，模型載入失敗或鏡頭被拒絕時顯示處理方式。</p>
+        <p>完成後請告訴我如何用 localhost 開啟作品，並測試三種手勢互相比對的九種勝負組合。</p>
+        </blockquote>
+      </div>
+    </section>
+
+    <section id="online" class="lesson-section">
+      <p class="section-index">03 / 網頁版語言模型</p><h2>用模型網址產生單一 HTML</h2>
+      <ol class="step-list">
+        <li><span>01</span><div><h3>取得自己的模型網址</h3><p>在 <a href="https://teachablemachine.withgoogle.com/">Teachable Machine</a> 開啟已訓練的圖片專案，選「匯出模型」→「TensorFlow.js」→「上傳我的模型」。上傳完成後複製分享連結，格式如 <code>https://teachablemachine.withgoogle.com/models/模型代碼/</code>。開啟連結，對鏡頭各比一次剪刀、石頭、布，核對實際類別名稱。</p></div></li>
+        <li><span>02</span><div><h3>把網址和提示詞一起交給 AI</h3><p>將分享連結貼進下方欄位，按「複製提示詞」，再貼到你使用的網頁版語言模型。送出前，把方括號內的三個標籤換成你訓練時使用的類別名稱。</p></div></li>
+      </ol>
+      <p><label for="hosted-url">我的模型網址</label><br><input type="url" id="hosted-url" placeholder="https://teachablemachine.withgoogle.com/models/…" required></p>
+      <div class="explain-box">
+        <div class="prompt-actions">
+          <span role="status"></span>
+          <button type="button" data-copy="hosted-prompt">複製提示詞</button>
+        </div>
+        <blockquote id="hosted-prompt">
+          <p>我的 Teachable Machine 圖片模型網址是 <span id="prompt-url">[貼上模型網址]</span>。剪刀、石頭、布對應的模型標籤依序是「剪刀」、「石頭」、「布」。請使用我的模型製作可在瀏覽器遊玩的繁體中文猜拳遊戲。</p>
+          <p>請產生可下載的 index.html，把遊戲的 CSS 與 JavaScript 寫在同一個檔案。從 CDN 載入相容版本的 TensorFlow.js 與 Teachable Machine 圖片函式庫，再從上述網址載入 model.json 和 metadata.json。若無法提供附件，請在單一程式碼區塊輸出完整 HTML。</p>
+          <p>玩家開啟鏡頭後能看到預覽。按「出拳」倒數三秒，擷取一張影像，顯示模型辨識的手勢與信心分數。低於 80% 時提示重試。每局由電腦獨立隨機出拳，依猜拳規則顯示雙方手勢、勝負與累計比分，一局只計分一次。提供「再玩一局」與「關閉鏡頭」。</p>
+          <p>影像請留在瀏覽器內處理。若模型無法載入或使用者拒絕鏡頭權限，請在畫面上說明如何重試。最後附上在本機開啟這份 HTML 的步驟。</p>
+        </blockquote>
+      </div>
+      <h3>下載作品，在自己的電腦試玩</h3>
+      <p>下載 AI 產生的 <code>index.html</code>。若收到程式碼，複製程式碼區塊的內容到純文字編輯器，以 UTF-8 存成 <code>index.html</code>。將檔案放進獨立資料夾，連上網路，讓遊戲可以讀取線上模型與函式庫。</p>
+      <p>例如在已安裝 Python 的 Windows 電腦上，於該資料夾開啟終端機，執行 <code>python -m http.server 8000 --bind 127.0.0.1</code>。接著在瀏覽器開啟 <code>http://localhost:8000/index.html</code>，按「開啟鏡頭」、允許存取，再試玩一局。結束後回到終端機按 Ctrl+C 停止伺服器。</p>
+    </section>
+
+    <section id="test" class="lesson-section">
+      <p class="section-index">04 / 試玩與除錯</p><h2>分開檢查手勢辨識和勝負判定</h2>
+      <p>依 Agent 提供的步驟啟動本機伺服器，開啟 localhost 網址、允許鏡頭，再各出一次剪刀、石頭和布。每回合先看網頁認出了哪個手勢，再看它如何計分。</p>
+      <div class="worksheet">
+        <div><b>手勢認錯</b><span>比剪刀卻顯示石頭？在原訓練專案用相同手勢和背景測一次。兩邊都認錯，可補上這個角度的訓練資料；只有網頁認錯，請 Agent 核對標籤對照。</span></div>
+        <div><b>勝負判反</b><span>把出錯的一局寫給 Agent，例如「玩家是布，電腦是石頭，畫面卻顯示玩家輸了。請修正勝負規則，並重測九種組合。」</span></div>
+        <div><b>重複計分</b><span>出拳後維持同一個手勢五秒。比分應只更新一次。再按「再玩一局」，確認下一局能獨立結算。</span></div>
+      </div>
+    </section>
+
+    <section id="publish" class="lesson-section">
+      <p class="section-index">05 / 發布作品</p><h2>讓同學用自己的裝置玩一局</h2>
+      <p>本機試玩成功後，使用線上模型的同學可以分享產生的 HTML，讓對方依上方步驟在本機執行，也可以把 HTML 發布到 HTTPS 靜態網站。使用本機模型檔的同學，發布時請一併放上樣式、程式與整個 <code>model/</code> 資料夾，維持原本的目錄結構。</p>
+      <p>請同學開啟網址、允許鏡頭並完成一局。若本機能玩、上線後卻讀不到模型，先檢查網站上的 <code>model/model.json</code>、權重檔路徑及檔名大小寫。交件時附上遊戲網址，並記下一局的實際手勢、模型判讀和勝負結果。</p>
+    </section>
+    <section id="example" class="lesson-section">
+      <p class="section-index">06 / 範例</p><h2>用手勢和電腦猜拳</h2>
+      <a class="button button-primary" href="rps/index.html">試玩猜拳遊戲 <span aria-hidden="true">↗</span></a>
+    </section>
+    <nav class="lesson-next" aria-label="回到學習路線"><span>完成單元 08</span><a href="index.html#route">回學習路線 <span aria-hidden="true">↗</span></a></nav>
+  </article>
+</main><footer class="site-footer"><div class="wrap footer-inner"><span>AI 實驗手冊 / Teachable Machine 入門</span><span>從觀察開始，練習對 AI 提出好問題。</span></div></footer></body></html>

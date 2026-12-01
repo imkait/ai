@@ -16,3 +16,32 @@ document.querySelectorAll('.quiz').forEach((quiz) => {
     });
   });
 });
+
+const modelUrl = document.getElementById('hosted-url');
+modelUrl?.addEventListener('input', () => {
+  document.getElementById('prompt-url').textContent = modelUrl.value.trim() || '[貼上模型網址]';
+});
+
+async function copyPrompt(event) {
+  const button = event.currentTarget;
+  const prompt = document.getElementById(button.dataset.copy);
+  const status = button.parentElement.querySelector('[role="status"]');
+  if (prompt.id === 'hosted-prompt') {
+    if (!modelUrl.reportValidity()) return;
+    document.getElementById('prompt-url').textContent = modelUrl.value.trim();
+  }
+  const text = Array.from(prompt.querySelectorAll('p'), p => p.textContent.trim()).join('\n\n');
+  try {
+    await navigator.clipboard.writeText(text);
+    status.textContent = '已複製提示詞。';
+  } catch {
+    const selection = window.getSelection();
+    const range = document.createRange();
+    range.selectNodeContents(prompt);
+    selection.removeAllRanges();
+    selection.addRange(range);
+    status.textContent = '已選取提示詞，請使用裝置的複製指令。';
+  }
+}
+
+document.querySelectorAll('[data-copy]').forEach(button => button.addEventListener('click', copyPrompt));

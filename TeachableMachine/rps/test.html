@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#fff6ec" />
+  <title>九種組合規則測試 · 猜拳快手</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true">
+    <span class="blob blob-a"></span>
+    <span class="blob blob-b"></span>
+    <span class="blob blob-c"></span>
+    <span class="dots"></span>
+  </div>
+
+  <header class="site-header">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">🧪</div>
+      <div class="brand-text">
+        <h1>規則自我檢查</h1>
+        <p>三種手勢 × 三種手勢，共九種勝負組合</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <a class="btn btn-ghost" href="index.html">← 回到遊戲</a>
+    </div>
+  </header>
+
+  <main class="test-wrap">
+    <section class="card test-hero">
+      <p class="eyebrow">SELF CHECK · NO CAMERA NEEDED</p>
+      <h2>九種組合，一次驗證</h2>
+      <p class="test-lead">
+        這個頁面不需要鏡頭，直接載入主遊戲共用的
+        <code>game-logic.js</code>，把「你」與「電腦」的三種出拳兩兩比對。
+        預期結果以明文寫在測試程式中，再和判定函式的實際回傳值比對。
+      </p>
+      <div class="test-summary" id="summary" role="status" aria-live="polite">檢查中…</div>
+    </section>
+
+    <section class="card" aria-labelledby="matrixTitle">
+      <div class="card-head">
+        <h2 id="matrixTitle">勝負矩陣</h2>
+        <span class="muted">列＝你 · 欄＝電腦</span>
+      </div>
+      <div class="matrix-wrap">
+        <table class="matrix" id="matrix">
+          <caption class="muted" style="text-align:left;padding:0 0 8px;">每一格顯示實際判定與通過狀態</caption>
+        </table>
+      </div>
+      <p class="test-note">
+        規則：剪刀勝布、布勝石頭、石頭勝剪刀，相同手勢為平手。
+        正常遊戲中，電腦每回合都會重新獨立隨機出拳；這裡則固定每一種組合來驗證判定。
+      </p>
+    </section>
+
+    <section class="card" aria-labelledby="extraTitle">
+      <div class="card-head">
+        <h2 id="extraTitle">其他檢查</h2>
+        <span class="muted">隨機與防呆</span>
+      </div>
+      <ul class="checks" id="checks"></ul>
+    </section>
+
+    <div class="test-actions">
+      <button class="btn btn-ghost" id="rerunBtn" type="button">重新檢查</button>
+      <a class="btn btn-primary" href="index.html">回到遊戲</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <span>測試頁不會開啟鏡頭，也不會載入模型。</span>
+    <span>想用真實手勢測九種組合，請看 README 的「?cpu=」測試模式。</span>
+  </footer>
+
+  <script src="game-logic.js"></script>
+  <script src="test.js"></script>
+</body>
+</html>
