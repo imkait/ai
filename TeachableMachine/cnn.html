@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="用手勢照片與像素算例認識卷積核、特徵圖、池化與影像分類。"><title>進階觀念 CNN｜Teachable Machine影像辨識初心者</title><link rel="stylesheet" href="styles.css"><script src="script.js" defer></script></head>
+<body><a class="skip-link" href="#main">跳到主要內容</a><header class="site-header"><div class="header-inner"><a class="brand" href="index.html" aria-label="AI 實驗手冊首頁"><img src="../nths.png" width="44" height="36" alt="楠梓高中校徽"><span>影像辨識初心者<small>TEACHABLE MACHINE LAB</small></span></a><nav class="main-nav" aria-label="主要導覽"><a class="nav-home" href="index.html#route">學習路線</a><details class="nav-lessons"><summary>選擇單元 <span aria-hidden="true">⌄</span></summary><div class="nav-menu"><a href="ai-basics.html">01 認識 AI</a><a href="first-training.html">02 第一次訓練</a><a href="project-types.html">03 三種專案</a><a href="model-testing.html">04 模型判錯與改進</a><a href="training-parameters.html">05 進階訓練參數</a><a href="export-formats.html">06 模型匯出格式</a><a href="final-challenge.html">07 模型部署</a><a href="responsible-ai.html">08 負責任使用 AI</a><a href="cnn.html" aria-current="page">09 進階觀念 CNN</a></div></details></nav></div></header>
+<main id="main" class="lesson-page wrap">
+  <aside class="lesson-sidebar" aria-label="本頁目錄"><div class="sidebar-inner">
+    <p>單元 09 / 進階觀念</p>
+    <a href="#pixels">照片與像素</a><a href="#filter">卷積與特徵圖</a><a href="#pool">池化與分類</a><a href="#cnn-resource">CNN 延伸學習</a><a href="#classroom">動手算卷積</a>
+    <a class="sidebar-back" href="index.html#route">← 回學習路線</a>
+  </div></aside>
+  <article class="lesson-content">
+    <div class="lesson-kicker"><span>UNIT 09</span><span>約 15 分鐘</span></div>
+    <h1>進階觀念 CNN<br><em>電腦怎麼認出「剪刀」？</em></h1>
+    <p class="lesson-intro">比出剪刀，把手從畫面左邊移到右邊。指尖換了位置，兩根手指的形狀卻還在。卷積神經網路（Convolutional Neural Network，簡稱 CNN）如何在不同位置找到相似的線索？</p>
+    <div class="learning-goals"><strong>學完這頁，你可以</strong><ul><li>手算一個位置的卷積結果，解釋特徵圖上的數字。</li><li>說明模型如何組合局部線索，為不同手勢打分數。</li></ul></div>
+    <section class="lesson-section" id="pixels"><p class="section-index">01 / 輸入影像</p><h2>把照片放大，手指邊緣變成一格格明暗變化</h2>
+      <p>數位照片是一排排像素。彩色照片的每個像素通常有紅、綠、藍三個數值。為了方便手算，先想像一張灰階照片，每格只保留亮度。手指和深色背景交界的地方，相鄰像素的亮度可能差很多。</p></section>
+    <section class="lesson-section" id="filter"><p class="section-index">02 / 卷積</p><h2>讓同一個小窗口掃過照片</h2>
+      <p>卷積核是一小格權重。把它蓋在一塊像素上，將對應位置的數字相乘，再全部加起來，就得到這個位置的反應值。窗口每次向旁邊移一格，重複計算。把各位置的結果依序排回去，就是一張<strong>特徵圖</strong>。</p>
+      <div class="thought-card"><span class="thought-mark" aria-hidden="true">▦</span><div><strong>一個專找「左暗右亮」的窗口</strong><p>假設照片一列的亮度是［2，2，8，8］，用權重［−1，1］掃過它。第一個窗口得到 −1 × 2 ＋ 1 × 2 ＝ 0。右移一格，得到 −1 × 2 ＋ 1 × 8 ＝ 6。再右移一格，結果是 0。特徵圖［0，6，0］的高點正好落在明暗交界。</p></div></div>
+<figure style="margin: 1.5rem 0"><img src="images/cnn-sliding-filter.png" loading="lazy" style="display:block;width:100%;height:auto" alt="兩格寬的窗口依序框住 2 和 2、2 和 8、8 和 8，右格減左格，結果依序為 0、6、0。"><figcaption>同一個卷積核每次向右移一格。橘框剛好跨過暗與亮的交界，因此這個位置的反應最強。</figcaption></figure>
+      <p>這裡刻意用一列數字示範；影像卷積通常使用二維窗口，例如 3 × 3。同一個卷積核在各位置共用權重，所以即使邊緣換了位置，它仍能產生反應。訓練時，模型根據預測與標籤的差距調整可訓練的權重，讓不同卷積核學到有助於分類的線索。</p></section>
+    <section class="lesson-section" id="pool"><p class="section-index">03 / 從特徵到類別</p><h2>一條邊緣能出現在三種手勢裡，還要看它和誰相鄰</h2>
+<figure style="margin: 1.5rem 0"><img src="images/cnn-gesture-features.png" loading="lazy" style="display:block;width:100%;height:auto" alt="由左至右是剪刀手勢、手指邊緣，以及以色塊標出的兩指間 V 形空隙。"><figcaption>從左往右看：手指輪廓提供局部邊緣，兩條邊緣的方向與間距合起來，就可能成為辨認剪刀手勢的線索。這是特徵組合的概念示意。</figcaption></figure>
+      <div class="decision-list"><p><b>保留局部反應</b><span>卷積後常接 ReLU，把負值設為 0。有些網路也用最大池化，把一小區域濃縮成其中的最大值。例如［0，6］留下 6。這會減少計算量，也讓模型對區域內的小幅位移較不敏感。</span></p>
+      <p><b>組合更大範圍的線索</b><span>後面的卷積層讀取前一層的特徵圖，能把不同方向的邊緣組合起來。兩條斜邊和中間的空隙，可能一起成為辨認剪刀手勢的線索。</span></p>
+      <p><b>產生分類結果</b><span>分類層根據整張圖的特徵，分別給剪刀、石頭、布打分數。如果每次比剪刀都在同一張桌子前，桌紋也可能變成線索。試著保持手勢、只換背景，觀察三個類別的分數如何改變。</span></p></div></section>
+    <section class="lesson-section" id="cnn-resource">
+      <p class="section-index">04 / 延伸學習</p><h2>CNN 延伸學習</h2>
+      <p><a href="https://imkait.github.io/ML/CNN/index.html" target="_blank" rel="noopener noreferrer">前往 CNN 學習頁 ↗</a></p>
+    </section>
+    <details class="classroom-panel" id="classroom"><summary><span><small>FOR CLASS / 課堂活動</small><strong>把亮暗顛倒，特徵圖會怎樣？</strong></span><span class="details-icon" aria-hidden="true">＋</span></summary>
+      <div class="classroom-body"><p>將照片的一列改成［8，8，2，2］。使用相同的卷積核［−1，1］，每次移一格，寫出三次結果。再想想，換成哪個卷積核，可以讓「左亮右暗」得到正值？</p>
+      <details><summary>核對計算與解釋</summary><p>三次結果是［0，−6，0］。中間的負號表示亮度變化方向相反。把權重換成［1，−1］，中間就會得到 6。兩個方向各用一個卷積核，就能分別留下兩種邊緣的反應。</p></details></div></details>
+    <nav class="lesson-next" aria-label="回到學習路線"><span>完成單元 09</span><a href="index.html#route">回學習路線 <span aria-hidden="true">↗</span></a></nav>
+  </article>
+</main><footer class="site-footer"><div class="wrap footer-inner"><span>AI 實驗手冊 / Teachable Machine 入門</span><span>從觀察開始，練習對 AI 提出好問題。</span></div></footer></body></html>

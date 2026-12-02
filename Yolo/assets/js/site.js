@@ -35,6 +35,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ['predict.html', '圖片偵測'],
       ['results.html', '讀懂結果'],
       ['practice.html', '練習任務'],
+      ['training.html', '模型訓練'],
       ['demos.html', '範例庫'],
       ['parameters.html', '參數與語法'],
       ['faq.html', '常見問題'],

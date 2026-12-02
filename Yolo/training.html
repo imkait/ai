@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="以水瓶和鉛筆盒為例，在 Roboflow 準備物件偵測資料集，下載 ZIP，再匯入 Roboflow 官方 Colab 範例訓練 YOLO26。"><title>模型訓練｜YOLO LAB</title><link rel="stylesheet" href="assets/css/site.css"><script defer src="assets/js/site.js"></script></head><body>
+<a class="skip-link" href="#main">跳到主要內容</a><header class="site-header"><div class="header-inner"><a class="brand" href="index.html" aria-label="YOLO LAB 首頁"><img class="school-logo" src="https://www.nths.kh.edu.tw/images/nths_s.png" alt="楠梓高中校徽"><span>YOLO LAB<small>VISION FIELD NOTES</small></span></a><nav class="nav" id="main-nav" aria-label="主要導覽"></nav></div></header>
+<main id="main">
+  <div class="wrap page-hero">
+    <div class="breadcrumb"><a href="index.html">首頁</a> / 模型訓練</div>
+    <span class="eyebrow">ROBOFLOW × COLAB</span>
+    <h1>模型<span class="accent">訓練</span></h1>
+    <p class="lead">以水瓶和鉛筆盒為例，在 Roboflow 準備物件偵測資料集，下載 ZIP，再匯入 Roboflow 官方 Colab 範例訓練 YOLO26。</p>
+    <a class="button button-primary" href="https://app.roboflow.com/" target="_blank" rel="noopener noreferrer">開啟 Roboflow ↗</a>
+  </div>
+  <div class="wrap lesson-layout">
+    <aside class="toc" aria-label="本頁導覽">
+      <span class="toc-label">本頁內容</span>
+      <a href="#project">建立專案</a>
+      <a href="#upload">上傳圖片</a>
+      <a href="#label">標註資料</a>
+      <a href="#split">切分資料</a>
+      <a href="#augment">前處理與資料擴增</a>
+      <a href="#download">下載資料集</a>
+      <a href="#colab">匯入 Colab 訓練</a>
+    </aside>
+    <article class="lesson-content">
+      <section id="project">
+        <span class="step-label">STEP 01</span><h2>建立專案</h2>
+        <p>登入 Roboflow，進入自己的工作區，選擇建立新專案。將專案命名為「教室物品偵測」，專案類型選 <strong>Object Detection</strong>。這樣就能在同一張照片裡分別框出水瓶和鉛筆盒。</p>
+      </section>
+      <section id="upload">
+        <span class="step-label">STEP 02</span><h2>上傳圖片</h2>
+        <p>進入專案的 <strong>Upload Data</strong>，把照片拖入上傳區，確認縮圖與張數後完成上傳。拍攝時換幾張桌子、改變遠近和角度，也放入水瓶與鉛筆盒同時出現的照片。</p>
+      </section>
+      <section id="label">
+        <span class="step-label">STEP 03</span><h2>標註資料</h2>
+        <p>在 <strong>Annotate</strong> 開啟第一張圖片，使用矩形框工具，沿著物件可見的外緣拖出方框，再指定類別。水瓶統一標成 <code>bottle</code>，鉛筆盒統一標成 <code>pencil_case</code>。</p>
+        <div class="callout"><h3>一張圖裡有兩個水瓶、一個鉛筆盒，要畫幾個框？</h3><p>畫三個框。兩個水瓶各有自己的框，但共用同一個類別。逐張檢查有沒有漏框或選錯類別，完成後將這批已標註的圖片加入資料集。</p></div>
+      </section>
+      <section id="split">
+        <span class="step-label">STEP 04</span><h2>切分資料</h2>
+        <p>開啟 <strong>Versions → New Version</strong>，在 Source Images 核對原圖，再到 <strong>Train/Test Split</strong>。首次分組選 Choose Splits，調整既有比例選 Rebalance，設定後按 Save。假設有 100 張原始照片，可以這樣分配：</p>
+        <table class="data-table"><thead><tr><th>組別</th><th>原圖張數</th><th>用途</th></tr></thead><tbody>
+          <tr><td>Train 訓練組</td><td>70 張</td><td>用標註範例讓模型學習，下一步可為這組圖片加入變化。</td></tr>
+          <tr><td>Valid 驗證組</td><td>20 張</td><td>訓練期間比較不同設定的表現。</td></tr>
+          <tr><td>Test 測試組</td><td>10 張</td><td>保留到最後，評估模型辨識新照片的能力。</td></tr>
+        </tbody></table>
+        <p>同一段連拍的照片放在同一組，避免幾乎相同的畫面同時出現在訓練和測試中。確認三組都有水瓶與鉛筆盒的例子，再進入前處理設定。</p>
+      </section>
+      <section id="augment">
+        <span class="step-label">STEP 05</span><h2>前處理、資料擴增與建立版本</h2>
+        <p>在 <strong>Preprocessing</strong> 檢查圖片方向與尺寸。若手機照片的方向不一致，可使用 Auto-Orient。前處理會套用到訓練、驗證與測試三組。</p>
+        <p>進入 <strong>Augmentation</strong>，選擇符合實際拍攝情境的變化。例如用 Brightness 模擬靠窗和背光的水瓶，用小角度 Rotation 模擬相機略微傾斜。查看預覽，確認仍能辨認物件、框仍貼合。這些擴增只套用到訓練組。</p>
+        <p>在 <strong>Create</strong> 確認版本設定並產生版本。記下版本編號，之後就能找回這次訓練使用的圖片與標註。<a href="https://docs.roboflow.com/datasets/versions/dataset-versions/create-a-dataset-version">Roboflow 建立版本說明 ↗</a></p>
+      </section>
+      <section id="download">
+        <span class="step-label">STEP 06</span><h2>下載資料集 ZIP</h2>
+        <p>回到 <strong>Versions</strong>，在剛建立的版本旁選 <strong>Export</strong>。匯出格式選 <strong>YOLOv11</strong>，與下一步的官方 YOLO26 偵測範例一致。選擇下載 ZIP，將檔案存到電腦。<a href="https://docs.roboflow.com/datasets/versions/dataset-versions/exporting-data">Roboflow 匯出說明 ↗</a></p>
+      </section>
+      <section id="colab">
+        <span class="step-label">STEP 07</span><h2>匯入官方 Colab 範例，訓練 YOLO26</h2>
+        <p><a class="button button-primary" href="https://colab.research.google.com/github/roboflow-ai/notebooks/blob/main/notebooks/train-yolo26-object-detection-on-custom-dataset.ipynb" target="_blank" rel="noopener noreferrer">開啟 Roboflow 官方 YOLO26 Colab 範例 ↗</a></p>
+        <ol>
+          <li>將筆記本副本存到自己的 Google 雲端硬碟。在「執行階段 → 變更執行階段類型」選 GPU，連線後執行開頭的環境與套件安裝程式格。</li>
+          <li>跳到 <strong>Fine-tune YOLO26 on custom dataset</strong>。將下載範例籃球資料集的程式格換成下方程式，執行後選取剛下載的 ZIP。這一步會顯示你的類別名稱與設定檔路徑。</li>
+        </ol>
+        <div class="code-block"><div class="code-head"><span>PYTHON / 匯入自己的 ZIP</span><button class="copy-button" type="button">複製程式碼</button></div><pre><code>from google.colab import files
+from pathlib import Path
+from tempfile import mkdtemp
+from zipfile import ZipFile
+import yaml
+
+archive, = files.upload()
+folder = Path(mkdtemp(dir="/content"))
+with ZipFile(archive) as zipped:
+    zipped.extractall(folder)
+
+data_yaml, = folder.rglob("data.yaml")
+root = data_yaml.parent
+config = yaml.safe_load(data_yaml.read_text())
+config["path"] = str(root)
+for split, name in [("train", "train"), ("val", "valid"), ("test", "test")]:
+    if split in config:
+        config[split] = str(root / name / "images")
+data_yaml.write_text(yaml.safe_dump(config, allow_unicode=True))
+print(data_yaml, config["names"])</code></pre></div>
+        <p>確認輸出列出自己的類別，例如 <code>bottle</code> 和 <code>pencil_case</code>。在官方範例的 <code>mode=train</code> 程式格，把 <code>data={dataset.location}/data.yaml</code> 改成 <code>data="{data_yaml}"</code>，再執行該格。看到第 1 輪（epoch）開始，就表示模型已開始使用你的資料訓練。</p>
+        <p>訓練完成後，依輸出顯示的結果資料夾位置，在 Colab 左側「檔案」找到 <code>weights/best.pt</code>，下載保存。<a href="https://blog.roboflow.com/how-to-train-yolo26-custom-data/">Roboflow 官方訓練教學 ↗</a></p>
+      </section>
+    </article>
+  </div>
+</main>
+<footer class="footer"><div class="wrap"><div class="footer-inner"><div><a class="brand" href="index.html"><span class="brand-mark">Y</span><span>YOLO LAB<small>VISION FIELD NOTES</small></span></a><p>為高中生設計的 YOLO × Python 入門教材。範例依據 Ultralytics 官方文件編寫。</p></div><nav class="footer-nav" aria-label="頁尾導覽"><a href="knowledge.html">基礎知識</a><a href="setup.html">環境準備</a><a href="predict.html">圖片偵測</a><a href="results.html">讀懂結果</a><a href="practice.html">練習任務</a><a href="https://docs.ultralytics.com/" target="_blank" rel="noopener noreferrer">官方文件 ↗</a><a href="demos.html">範例庫</a><a href="parameters.html">參數與語法</a><a href="faq.html">常見問題</a></nav></div><div class="footer-bottom"><span>YOLO LAB / LEARN BY OBSERVING</span><span>本站不收集練習資料</span></div></div></footer>
+</body></html>
