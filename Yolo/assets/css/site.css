@@ -165,3 +165,8 @@ h1,h2,h3,p{margin-top:0}h1,h2{font-family:var(--serif);line-height:1.2;letter-sp
 .guide-table td:first-child{width:29%}.guide-table code{overflow-wrap:anywhere}
 .nav a{white-space:nowrap}
 @media(max-width:1280px){.nav.is-open{max-height:calc(100dvh - 76px);overflow-y:auto}}
+
+.knowledge-section:has(+ .knowledge-video){margin-bottom:16px}
+.knowledge-video{margin:0 0 2rem}
+.knowledge-video iframe{display:block;width:100%;height:auto;aspect-ratio:16 / 9;border:0}
+.knowledge-video figcaption{margin-top:.5rem}

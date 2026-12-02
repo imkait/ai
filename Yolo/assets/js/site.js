@@ -26,9 +26,38 @@ document.addEventListener('DOMContentLoaded', () => {
     if (code) code.innerHTML = code.textContent.split('\n').map(highlightComment).join('\n');
   });
 
-  const menuToggle = document.querySelector('.menu-toggle');
-  const nav = document.querySelector('.nav');
-  if (menuToggle && nav) {
+  const nav = document.getElementById('main-nav');
+  if (nav) {
+    const pages = [
+      ['index.html', '首頁'],
+      ['knowledge.html', '基礎知識'],
+      ['setup.html', '環境準備'],
+      ['predict.html', '圖片偵測'],
+      ['results.html', '讀懂結果'],
+      ['practice.html', '練習任務'],
+      ['demos.html', '範例庫'],
+      ['parameters.html', '參數與語法'],
+      ['faq.html', '常見問題'],
+    ];
+    const filename = location.pathname.split('/').pop() || 'index.html';
+    const activePage = filename.startsWith('demo-') ? 'demos.html' : filename;
+    for (const [href, label] of pages) {
+      const link = document.createElement('a');
+      link.href = href;
+      link.textContent = label;
+      if (href === activePage) link.setAttribute('aria-current', 'page');
+      nav.append(link);
+    }
+
+    const menuToggle = document.createElement('button');
+    menuToggle.className = 'menu-toggle';
+    menuToggle.type = 'button';
+    menuToggle.setAttribute('aria-label', '開啟選單');
+    menuToggle.setAttribute('aria-expanded', 'false');
+    menuToggle.setAttribute('aria-controls', nav.id);
+    menuToggle.append(document.createElement('span'));
+    nav.before(menuToggle);
+
     menuToggle.addEventListener('click', () => {
       const open = nav.classList.toggle('is-open');
       menuToggle.setAttribute('aria-expanded', String(open));
