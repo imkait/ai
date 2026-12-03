@@ -11,22 +11,125 @@
 <header class="site-header"><div class="header-inner"><a class="brand" href="index.html" aria-label="YOLO LAB 首頁"><img class="school-logo" src="https://www.nths.kh.edu.tw/images/nths_s.png" alt="楠梓高中校徽"><span>YOLO LAB<small>VISION FIELD NOTES</small></span></a><nav class="nav" id="main-nav" aria-label="主要導覽"></nav></div></header>
 <main id="main">
   <div class="wrap page-hero knowledge-hero"><div class="breadcrumb"><a href="index.html">首頁</a> / 基礎知識</div><span class="eyebrow">FIELD NOTES / BEFORE THE FIRST RUN</span><h1>先看懂概念，<br><span class="accent">再讀懂數字。</span></h1><p class="lead">YOLO 怎麼找物件？一個框怎樣算對？效能圖上的 mAP 又代表什麼？從基本觀念到模型選用，建立讀圖與實作的共同語言。</p></div>
-  <div class="wrap knowledge-layout"><aside class="toc" aria-label="本頁目錄"><span class="toc-label">本頁內容</span><a href="#yolo">01 什麼是 YOLO</a><a href="#iou">02 IoU：框重疊多少</a><a href="#map">03 mAP：整體表現</a><a href="#chart">04 解讀效能圖</a><a href="#nms">05 NMS：重複框怎麼辦</a><a href="#models">06 模型與任務</a><a href="#remember">帶走三句話</a></aside>
+  <div class="wrap knowledge-layout"><aside class="toc" aria-label="本頁目錄"><span class="toc-label">本頁內容</span><a href="#yolo">01 什麼是 YOLO</a><a href="#iou">02 IoU：框重疊多少</a><a href="#precision-recall">03 Precision 與 Recall</a><a href="#pr-ap">04 PR 曲線與 AP</a><a href="#map">05 從 AP 到 mAP</a><a href="#chart">06 解讀效能圖</a><a href="#nms">07 NMS：重複框怎麼辦</a><a href="#models">08 模型與任務</a><a href="#remember">帶走三句話</a></aside>
   <article class="knowledge-content">
     <section class="knowledge-section" id="yolo"><span class="step-label">01 / THE MODEL</span><h2>什麼是 YOLO？</h2><p><strong>YOLO</strong> 是 <em>You Only Look Once</em> 的縮寫，常用來做<strong>物件偵測</strong>：輸入一張圖片，模型會預測畫面中有哪些學過的物件，並給出每個物件的方框、類別與信心分數。原始 YOLO 論文的核心想法，是讓單一網路直接從整張圖片預測方框與類別。</p><div class="knowledge-flow" aria-label="YOLO 偵測流程"><div><span>INPUT</span><strong>一張圖片</strong></div><b aria-hidden="true">→</b><div><span>YOLO</span><strong>模型推論</strong></div><b aria-hidden="true">→</b><div><span>OUTPUT</span><strong>框＋名稱＋分數</strong></div></div><p>例如照片裡有兩個人和一輛公車，偵測模型可以提出三個方框。<strong>信心分數</strong>描述模型對某個預測的把握程度；它不是這個模型的整體成績。整體成績需要在一批已標註的測試圖片上評估。</p><p class="small">延伸閱讀：<a href="https://arxiv.org/abs/1506.02640" target="_blank" rel="noopener noreferrer">YOLO 原始論文 ↗</a>、<a href="https://docs.ultralytics.com/models/yolo26/" target="_blank" rel="noopener noreferrer">Ultralytics YOLO26 文件 ↗</a>。</p></section>
     <figure class="knowledge-video">
-      <iframe src="https://www.youtube.com/embed/6wmTWmnRb0I" title="YOLO 基礎知識影片" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
-      <figcaption><a href="https://www.youtube.com/watch?v=6wmTWmnRb0I" target="_blank" rel="noopener noreferrer">在 YouTube 觀看（另開分頁）↗</a></figcaption>
+      <iframe src="https://www.youtube.com/watch?v=Xt3CeXxE5-Y" title="YOLO 基礎知識影片" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+      <figcaption><a href="https://www.youtube.com/watch?v=Xt3CeXxE5-Y" target="_blank" rel="noopener noreferrer">在 YouTube 觀看（另開分頁）↗</a></figcaption>
     </figure>
     <section class="knowledge-section" id="iou"><span class="step-label">02 / ONE BOX</span><h2>IoU：預測框與答案重疊多少？</h2><p>評估前，先要知道模型畫的框是否接近人工標註的<strong>正確框</strong>。IoU（Intersection over Union，交集除以聯集）比較兩個框的重疊程度：</p><div class="knowledge-formula"><strong>IoU ＝ 兩框重疊面積 ÷ 兩框合起來覆蓋的面積</strong><span>完全不重疊是 0；完全相同是 1。</span></div><div class="iou-visual"><div class="iou-canvas" role="img" aria-label="青色正確框與橘色預測框部分重疊，中央深色區域是交集"><span class="iou-box iou-true">正確框</span><span class="iou-box iou-pred">預測框</span><span class="iou-overlap">交集</span></div><div class="iou-caption"><b>想一想</b><p>若交集面積是 60、聯集面積是 100，IoU 就是 <strong>0.60</strong>。框越接近正確位置，通常 IoU 越高。</p><p>評估時可設定門檻，例如 <code class="inline-code">IoU ≥ 0.50</code> 才把位置視為合格；類別也必須正確。</p></div></div><p class="small">IoU 定義與評估用途：<a href="https://docs.ultralytics.com/guides/yolo-performance-metrics/" target="_blank" rel="noopener noreferrer">Ultralytics 效能指標指南 ↗</a>。</p></section>
 
-    <section class="knowledge-section" id="map"><span class="step-label">03 / MANY IMAGES</span><h2>mAP：整批圖片的偵測表現</h2><p>只看一張圖片，無法知道模型是否穩定。評估時會拿一批有正確標註的圖片，統計模型<strong>找對多少</strong>、<strong>誤報多少</strong>、<strong>漏掉多少</strong>。精確率看「模型報出的框有多少是對的」，召回率看「真正存在的物件有多少被找出」。</p><p>AP（Average Precision）綜合一個類別在不同信心門檻下的精確率與召回率；再對多個類別的 AP 取平均，稱為 <strong>mAP（mean Average Precision）</strong>。</p><div class="knowledge-metric-grid"><div><b>mAP<sub>50</sub></b><p>用 <strong>IoU 0.50</strong> 當位置門檻，計算各類別 AP 的平均。</p></div><div><b>mAP<sub>50–95</sub></b><p>在 <strong>IoU 0.50、0.55……0.95</strong> 共十種門檻各算一次，再取平均；包含更嚴格的定位要求。</p></div></div><div class="callout callout-orange"><h3>不要把 mAP 當成「正確率」</h3><p>圖上 40.9 mAP<sub>50–95</sub>，不是「每 100 個物件有 40.9 個辨識正確」。它是依類別、精確率與召回率，以及多種 IoU 門檻彙整的評估指標；也不是單一框的信心分數。</p></div><p class="small">AP、mAP 與門檻定義：<a href="https://docs.ultralytics.com/guides/yolo-performance-metrics/" target="_blank" rel="noopener noreferrer">Ultralytics 效能指標指南 ↗</a>。</p></section>
+    <section class="knowledge-section" id="precision-recall">
+      <span class="step-label">03 / PRECISION &amp; RECALL</span>
+      <h2>Precision 與 Recall 各在數什麼？</h2>
+      <p>假設驗證圖片裡一共有 <strong>4 隻貓</strong>。只保留信心分數 ≥ 0.70 的預測框後，模型找對 3 隻貓（TP），把 1 個背包誤認成貓（FP），還漏掉 1 隻貓（FN）。找對的框須與貓的標註框達到 <strong>IoU ≥ 0.50</strong>，每隻貓最多配對一次。</p>
+      <figure class="detection-counts">
+        <div>
+          <h3>Precision 精確率</h3>
+          <p>模型報出的 4 個「貓」框裡，有幾個是真的？</p>
+          <ul>
+            <li class="detection-hit"><span aria-hidden="true">🐱</span>找對</li>
+            <li class="detection-hit"><span aria-hidden="true">🐱</span>找對</li>
+            <li class="detection-hit"><span aria-hidden="true">🐱</span>找對</li>
+            <li class="detection-false"><span aria-hidden="true">🎒</span>誤報</li>
+          </ul>
+          <strong>TP ÷ (TP + FP) ＝ 3 ÷ 4 ＝ 75%</strong>
+        </div>
+        <div>
+          <h3>Recall 召回率</h3>
+          <p>標註的 4 隻貓裡，有幾隻被模型找到了？</p>
+          <ul>
+            <li class="detection-hit"><span aria-hidden="true">🐱</span>找對</li>
+            <li class="detection-hit"><span aria-hidden="true">🐱</span>找對</li>
+            <li class="detection-hit"><span aria-hidden="true">🐱</span>找對</li>
+            <li class="detection-missed"><span aria-hidden="true">🐱</span>漏掉</li>
+          </ul>
+          <strong>TP ÷ (TP + FN) ＝ 3 ÷ 4 ＝ 75%</strong>
+        </div>
+        <figcaption>兩列的前三格是同一批找對的貓。Precision 數模型報出的框，Recall 數人工標註的貓。</figcaption>
+      </figure>
+    </section>
 
-    <section class="knowledge-section" id="chart"><span class="step-label">04 / READ THE CHART</span><h2>怎麼讀這張 YOLO26 圖？</h2><figure class="knowledge-chart"><img src="https://cdn.ul.run/i/1b042c1a3e984e8d2eb58c2af3c53965.avif" alt="YOLO26 與其他偵測模型在 COCO 資料集上的 mAP50–95 與 T4 TensorRT10 FP16 推論延遲比較。藍色 YOLO26 曲線從 n、s、m、l 到 x，往右上方延伸。" loading="lazy"><figcaption>來源：<a href="https://docs.ultralytics.com/models/yolo26/" target="_blank" rel="noopener noreferrer">Ultralytics YOLO26 模型頁</a>；<a href="https://cdn.ul.run/i/1b042c1a3e984e8d2eb58c2af3c53965.avif" target="_blank" rel="noopener noreferrer">開啟原圖 ↗</a>。圖片由官方網站提供，瀏覽時需連線。</figcaption></figure><div class="chart-reading"><div><span>橫軸 / X</span><h3>Latency：每張圖花多少時間</h3><p>單位是 <strong>毫秒／張（ms/img）</strong>；越靠左越快。這張圖使用 <strong>NVIDIA T4、TensorRT 10、FP16</strong> 的測試條件，不能直接當成學生電腦的速度。</p></div><div><span>縱軸 / Y</span><h3>COCO mAP<sub>50–95</sub>：整體偵測表現</h3><p>越靠上數值越高，代表在 COCO 驗證資料與多個 IoU 門檻下的表現較好。這不是單張圖片的分數。</p></div><div><span>藍線 / YOLO26</span><h3>n → s → m → l → x</h3><p>每個點是一種<strong>模型大小</strong>，不是同一模型訓練中的五個時間點。圖中從 n 到 x，mAP 提高，延遲也增加；要按設備與需求取捨。</p></div><div><span>淡色線 / 其他模型</span><h3>在同一座標看速度與表現</h3><p>圖例列出 YOLO11、YOLOv10 等系列。比較某兩個點時，同時看左右位置與上下位置；通常希望<strong>更靠左、也更靠上</strong>。</p></div></div><div class="knowledge-reading-example"><span class="eyebrow">READ ONE POINT</span><p>以圖中的 <strong>YOLO26n</strong> 為例：約 <strong>40.9 mAP<sub>50–95</sub></strong>、<strong>1.7 ms/img</strong>；<strong>YOLO26x</strong> 約 <strong>57.5 mAP</strong>、<strong>11.8 ms/img</strong>。這說明較大的模型在此測試中較準，也花更多時間。數字取自官方測試，並非你的電腦一定會測得相同結果。</p></div><p class="small">官方模型頁註明，速度測試選用 <code class="inline-code">nms=False</code> 的免 NMS 路徑；本站入門範例使用預設推論方式。<a href="https://docs.ultralytics.com/models/yolo26/" target="_blank" rel="noopener noreferrer">圖表與測試條件 ↗</a>。</p></section>
+    <section class="knowledge-section" id="pr-ap">
+      <span class="step-label">04 / PR CURVE &amp; AP</span>
+      <h2>從 PR 曲線算出一個類別的 AP</h2>
+      <p>沿用這 4 隻貓，把所有「貓」預測框按信心分數由高到低排序。IoU 門檻固定在 0.50，逐步降低信心門檻，每多保留一個框，就重新算一次 Precision 和 Recall。</p>
+      <table class="data-table pr-table">
+        <caption>同一批預測在不同信心門檻下的結果</caption>
+        <thead><tr><th scope="col">信心門檻 ≥</th><th scope="col">新納入的框</th><th scope="col">Precision</th><th scope="col">Recall</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">0.95</th><td>找對</td><td>100%</td><td>25%</td></tr>
+          <tr><th scope="row">0.90</th><td>找對</td><td>100%</td><td>50%</td></tr>
+          <tr><th scope="row">0.80</th><td>誤報</td><td>66.7%</td><td>50%</td></tr>
+          <tr class="pr-example-row"><th scope="row">0.70</th><td>找對</td><td>75%</td><td>75%</td></tr>
+          <tr><th scope="row">0.60</th><td>誤報</td><td>60%</td><td>75%</td></tr>
+          <tr><th scope="row">0.50</th><td>找對</td><td>66.7%</td><td>100%</td></tr>
+        </tbody>
+      </table>
+      <p>表格每一列對應圖上一點。加入 0.80 的誤報時，找對的貓仍是 2 隻，所以點在同一個 Recall 往下移。加入 0.70 的正確框時，多找到一隻貓，點往右上移。</p>
+      <figure class="knowledge-chart pr-chart">
+        <svg viewBox="0 0 426 277" role="img" aria-labelledby="pr-title pr-description">
+          <title id="pr-title">貓的 Precision–Recall 曲線與 AP 面積</title>
+          <desc id="pr-description">橫軸是召回率，縱軸是精確率。實線依序連接表格的六個點。橘點代表信心門檻 0.70，兩項指標都是 75%。綠色虛線取各召回率及其右側的最高精確率，虛線下方陰影面積約為 85.4%。</desc>
+          <g class="pr-grid">
+            <path d="M64 22H384 M64 72H384 M64 122H384 M64 172H384 M64 222H384 M64 22V222 M144 22V222 M224 22V222 M304 22V222 M384 22V222"/>
+          </g>
+          <path class="pr-area" d="M64 222V22H224V72H304V88.667H384V222Z"/>
+          <path class="pr-axes" d="M64 22V222H384"/>
+          <path class="pr-observed" d="M144 22H224V88.667L304 72V102L384 88.667"/>
+          <path class="pr-envelope" d="M64 22H224V72H304V88.667H384"/>
+          <g class="pr-points">
+            <circle cx="144" cy="22" r="4"/><circle cx="224" cy="22" r="4"/>
+            <circle cx="224" cy="88.667" r="4"/><circle cx="304" cy="72" r="6" class="pr-example-point"/>
+            <circle cx="304" cy="102" r="4"/><circle cx="384" cy="88.667" r="4"/>
+          </g>
+          <g class="pr-labels" text-anchor="middle">
+            <text x="64" y="242">0%</text><text x="144" y="242">25%</text>
+            <text x="224" y="242">50%</text><text x="304" y="242">75%</text>
+            <text x="384" y="242">100%</text>
+            <text x="224" y="266">Recall 召回率</text>
+            <text transform="translate(16 122) rotate(-90)">Precision 精確率</text>
+          </g>
+          <g class="pr-labels" text-anchor="end">
+            <text x="57" y="27">100%</text><text x="57" y="77">75%</text><text x="57" y="127">50%</text>
+            <text x="57" y="177">25%</text><text x="57" y="227">0%</text>
+          </g>
+          <text class="pr-area-label" x="224" y="157" text-anchor="middle">AP ≈ 85.4%</text>
+        </svg>
+        <figcaption>
+          <span><i class="pr-key-observed" aria-hidden="true"></i>實測 PR 點與連線</span>
+          <span><i class="pr-key-example" aria-hidden="true"></i>信心門檻 0.70</span>
+          <span><i class="pr-key-envelope" aria-hidden="true"></i>插值後曲線與 AP 面積</span>
+        </figcaption>
+      </figure>
+      <p><strong>AP（Average Precision，平均精確率）</strong>把一個類別在各個信心門檻下的表現濃縮成一個分數。圖中的綠色階梯在每個 Recall 位置取該位置及其右側的最高 Precision，陰影就是階梯下的面積。</p>
+      <div class="knowledge-formula">
+        <strong>貓的 AP ≈ 0.50 × 1 + 0.25 × 0.75 + 0.25 × (4 ÷ 6) ≈ 85.4%</strong>
+        <span>圖中用三塊長方形示範面積。COCO 評估會在 0 到 1 的 101 個 Recall 位置取樣，再平均這些插值後的 Precision。</span>
+      </div>
+    </section>
 
-    <section class="knowledge-section" id="nms"><span class="step-label">05 / DUPLICATE BOXES</span><h2>NMS：同一物件出現好幾個框時</h2><p>模型有時會對同一物件提出多個高度重疊的候選框。NMS（Non-Maximum Suppression，非極大值抑制）會先保留信心較高的框，再依重疊程度移除同類別的重複框，讓畫面較容易閱讀。</p><div class="nms-steps"><div><span>01</span><strong>提出候選框</strong><p>同一輛車可能被框好幾次。</p></div><div><span>02</span><strong>比較分數與重疊</strong><p>先看高分框，再用 IoU 比較是否太接近。</p></div><div><span>03</span><strong>留下代表框</strong><p>移除多餘的重疊框，保留較好的結果。</p></div></div><div class="callout callout-blue"><h3>YOLO26 有一個特別之處</h3><p>本站 Python 範例沿用 Ultralytics 的<strong>預設推論方式</strong>，會使用 NMS。YOLO26 也提供可選的免 NMS 端到端路徑（<code class="inline-code">nms=False</code>）。因此，學會 NMS 有助於理解一般偵測流程，也能看懂 YOLO26 為何特別提到「NMS-free」。</p></div><p class="small">參考：<a href="https://docs.ultralytics.com/reference/utils/nms/" target="_blank" rel="noopener noreferrer">Ultralytics NMS 文件 ↗</a>、<a href="https://docs.ultralytics.com/models/yolo26/" target="_blank" rel="noopener noreferrer">YOLO26 模型頁 ↗</a>。</p></section>
+    <section class="knowledge-section" id="map">
+      <span class="step-label">05 / MEAN AP</span>
+      <h2>從各類別的 AP 算出 mAP</h2>
+      <p>固定同一個 IoU 門檻，為每個類別各畫一條 PR 曲線、各算一個 AP，再對這些 AP 取平均，就是 <strong>mAP（mean Average Precision）</strong>。</p>
+      <div class="knowledge-formula">
+        <strong>mAP<sub>50</sub> ＝ (貓的 AP + 狗的 AP) ÷ 2</strong>
+        <span>若資料只有貓、狗兩類，沿用圖中的貓 AP 約 85.4%，假設狗的 AP 是 74.0%，得到 (85.4% + 74.0%) ÷ 2 ≈ 79.7%。</span>
+      </div>
+      <div class="knowledge-metric-grid">
+        <div><b>mAP<sub>50</sub></b><p>固定 <strong>IoU 0.50</strong>，對各類別的 AP 取平均。</p></div>
+        <div><b>mAP<sub>50–95</sub></b><p>在 <strong>IoU 0.50、0.55……0.95</strong> 共十種門檻下，各算一次跨類別的平均，再把十個結果取平均。較高的 IoU 門檻要求預測框更貼近標註框。</p></div>
+      </div>
+      <p class="small">延伸閱讀 <a href="https://docs.ultralytics.com/guides/yolo-performance-metrics/" target="_blank" rel="noopener noreferrer">Ultralytics 效能指標指南 ↗</a>。</p>
+    </section>
 
-<section class="knowledge-section" id="models"><h2>模型怎麼學？該選哪一種？</h2><p><strong>.py 是操作步驟，.pt 是模型檔。</strong>預訓練表示模型已用資料學習過；載入它即可推論。改 conf 或 classes 是調整輸出條件，不是重新訓練。</p><div class="guide-table" role="region" aria-label="流程、像什麼、用途對照表，可左右捲動" tabindex="0"><table><thead><tr><th scope="col">流程</th><th scope="col">像什麼</th><th scope="col">用途</th></tr></thead><tbody><tr><td>訓練 train</td><td>學習與練習</td><td>用訓練資料調整模型權重。</td></tr><tr><td>驗證 val</td><td>模擬考</td><td>以獨立的已標註資料評估，協助選設定。</td></tr><tr><td>測試 test</td><td>最後考試</td><td>保留未參與調整的資料，檢查最終表現，避免只記住練習題。</td></tr><tr><td>推論 predict</td><td>實際應用</td><td>對新影像提出預測，不會因此自動學會新類別。</td></tr></tbody></table></div><p>本站先使用預訓練模型做推論。一般 COCO 偵測模型只能從既定類別做判斷；把 person 改名成別的物件不會增加辨識能力。要新增類別，需要合適的資料、標註與訓練流程。</p><div class="guide-table" role="region" aria-label="任務、本站模型例子、主要輸出對照表，可左右捲動" tabindex="0"><table><thead><tr><th scope="col">任務</th><th scope="col">本站模型例子</th><th scope="col">主要輸出</th></tr></thead><tbody><tr><td>偵測</td><td><code class="inline-code">yolo26n.pt</code></td><td>boxes：位置與類別</td></tr><tr><td>分割</td><td><code class="inline-code">yolo26n-seg.pt</code></td><td>masks：每個物件的區域</td></tr><tr><td>姿態</td><td><code class="inline-code">yolo26n-pose.pt</code></td><td>keypoints：人體關鍵點</td></tr><tr><td>分類</td><td><code class="inline-code">yolo26n-cls.pt</code></td><td>probs：整張影像的類別分數</td></tr><tr><td>旋轉框</td><td><code class="inline-code">yolo26n-obb.pt</code></td><td>obb：帶方向的方框</td></tr></tbody></table></div><p>更換任務也要更換結果讀法；分類沒有一般偵測框。類別表依模型而異，不能把 COCO 編號直接套用在 ImageNet 分類模型。n 是模型規模，與 -seg、-cls 這類任務後綴不同。</p><p class="small">參考：<a href="https://docs.ultralytics.com/models/yolo26/" target="_blank" rel="noopener noreferrer">YOLO26 模型與任務 ↗</a></p><p class="small">參考：<a href="https://docs.ultralytics.com/usage/python/" target="_blank" rel="noopener noreferrer">訓練、驗證與推論 ↗</a></p></section>    <section class="knowledge-section" id="remember"><span class="step-label">TAKEAWAYS</span><h2>帶走三句話</h2><ol class="knowledge-summary"><li><strong>YOLO</strong> 從圖片預測物件的位置、類別與信心分數。</li><li><strong>IoU</strong> 看一個預測框與正確框重疊多少；<strong>mAP</strong> 看模型在整批資料上的偵測表現。</li><li><strong>NMS</strong> 處理重複框；YOLO26 另有可選的免 NMS 模式。</li></ol><div class="page-next"><span>概念已準備好</span><a href="setup.html">下一步：準備 Python 環境 →</a></div></section>
+    <section class="knowledge-section" id="chart"><span class="step-label">06 / READ THE CHART</span><h2>怎麼讀這張 YOLO26 圖？</h2><figure class="knowledge-chart"><img src="https://cdn.ul.run/i/1b042c1a3e984e8d2eb58c2af3c53965.avif" alt="YOLO26 與其他偵測模型在 COCO 資料集上的 mAP50–95 與 T4 TensorRT10 FP16 推論延遲比較。藍色 YOLO26 曲線從 n、s、m、l 到 x，往右上方延伸。" loading="lazy"><figcaption>來源：<a href="https://docs.ultralytics.com/models/yolo26/" target="_blank" rel="noopener noreferrer">Ultralytics YOLO26 模型頁</a>；<a href="https://cdn.ul.run/i/1b042c1a3e984e8d2eb58c2af3c53965.avif" target="_blank" rel="noopener noreferrer">開啟原圖 ↗</a>。圖片由官方網站提供，瀏覽時需連線。</figcaption></figure><div class="chart-reading"><div><span>橫軸 / X</span><h3>Latency：每張圖花多少時間</h3><p>單位是 <strong>毫秒／張（ms/img）</strong>；越靠左越快。這張圖使用 <strong>NVIDIA T4、TensorRT 10、FP16</strong> 的測試條件，不能直接當成學生電腦的速度。</p></div><div><span>縱軸 / Y</span><h3>COCO mAP<sub>50–95</sub>：整體偵測表現</h3><p>越靠上數值越高，代表在 COCO 驗證資料上的整體表現較好。40.9 表示各類別、各 IoU 門檻的 AP 平均是 40.9%。</p></div><div><span>藍線 / YOLO26</span><h3>n → s → m → l → x</h3><p>每個點是一種<strong>模型大小</strong>，不是同一模型訓練中的五個時間點。圖中從 n 到 x，mAP 提高，延遲也增加；要按設備與需求取捨。</p></div><div><span>淡色線 / 其他模型</span><h3>在同一座標看速度與表現</h3><p>圖例列出 YOLO11、YOLOv10 等系列。比較某兩個點時，同時看左右位置與上下位置；通常希望<strong>更靠左、也更靠上</strong>。</p></div></div><div class="knowledge-reading-example"><span class="eyebrow">READ ONE POINT</span><p>以圖中的 <strong>YOLO26n</strong> 為例：約 <strong>40.9 mAP<sub>50–95</sub></strong>、<strong>1.7 ms/img</strong>；<strong>YOLO26x</strong> 約 <strong>57.5 mAP</strong>、<strong>11.8 ms/img</strong>。這說明較大的模型在此測試中較準，也花更多時間。數字取自官方測試，並非你的電腦一定會測得相同結果。</p></div><p class="small">官方模型頁註明，速度測試選用 <code class="inline-code">nms=False</code> 的免 NMS 路徑；本站入門範例使用預設推論方式。<a href="https://docs.ultralytics.com/models/yolo26/" target="_blank" rel="noopener noreferrer">圖表與測試條件 ↗</a>。</p></section>
+
+    <section class="knowledge-section" id="nms"><span class="step-label">07 / DUPLICATE BOXES</span><h2>NMS：同一物件出現好幾個框時</h2><p>模型有時會對同一物件提出多個高度重疊的候選框。NMS（Non-Maximum Suppression，非極大值抑制）會先保留信心較高的框，再依重疊程度移除同類別的重複框，讓畫面較容易閱讀。</p><div class="nms-steps"><div><span>01</span><strong>提出候選框</strong><p>同一輛車可能被框好幾次。</p></div><div><span>02</span><strong>比較分數與重疊</strong><p>先看高分框，再用 IoU 比較是否太接近。</p></div><div><span>03</span><strong>留下代表框</strong><p>移除多餘的重疊框，保留較好的結果。</p></div></div><div class="callout callout-blue"><h3>YOLO26 有一個特別之處</h3><p>本站 Python 範例沿用 Ultralytics 的<strong>預設推論方式</strong>，會使用 NMS。YOLO26 也提供可選的免 NMS 端到端路徑（<code class="inline-code">nms=False</code>）。因此，學會 NMS 有助於理解一般偵測流程，也能看懂 YOLO26 為何特別提到「NMS-free」。</p></div><p class="small">參考：<a href="https://docs.ultralytics.com/reference/utils/nms/" target="_blank" rel="noopener noreferrer">Ultralytics NMS 文件 ↗</a>、<a href="https://docs.ultralytics.com/models/yolo26/" target="_blank" rel="noopener noreferrer">YOLO26 模型頁 ↗</a>。</p></section>
+
+<section class="knowledge-section" id="models"><span class="step-label">08 / MODELS &amp; TASKS</span><h2>模型怎麼學？該選哪一種？</h2><p><strong>.py 是操作步驟，.pt 是模型檔。</strong>預訓練表示模型已用資料學習過；載入它即可推論。改 conf 或 classes 是調整輸出條件，不是重新訓練。</p><div class="guide-table" role="region" aria-label="流程、像什麼、用途對照表，可左右捲動" tabindex="0"><table><thead><tr><th scope="col">流程</th><th scope="col">像什麼</th><th scope="col">用途</th></tr></thead><tbody><tr><td>訓練 train</td><td>學習與練習</td><td>用訓練資料調整模型權重。</td></tr><tr><td>驗證 val</td><td>模擬考</td><td>以獨立的已標註資料評估，協助選設定。</td></tr><tr><td>測試 test</td><td>最後考試</td><td>保留未參與調整的資料，檢查最終表現，避免只記住練習題。</td></tr><tr><td>推論 predict</td><td>實際應用</td><td>對新影像提出預測，不會因此自動學會新類別。</td></tr></tbody></table></div><p>本站先使用預訓練模型做推論。一般 COCO 偵測模型只能從既定類別做判斷；把 person 改名成別的物件不會增加辨識能力。要新增類別，需要合適的資料、標註與訓練流程。</p><div class="guide-table" role="region" aria-label="任務、本站模型例子、主要輸出對照表，可左右捲動" tabindex="0"><table><thead><tr><th scope="col">任務</th><th scope="col">本站模型例子</th><th scope="col">主要輸出</th></tr></thead><tbody><tr><td>偵測</td><td><code class="inline-code">yolo26n.pt</code></td><td>boxes：位置與類別</td></tr><tr><td>分割</td><td><code class="inline-code">yolo26n-seg.pt</code></td><td>masks：每個物件的區域</td></tr><tr><td>姿態</td><td><code class="inline-code">yolo26n-pose.pt</code></td><td>keypoints：人體關鍵點</td></tr><tr><td>分類</td><td><code class="inline-code">yolo26n-cls.pt</code></td><td>probs：整張影像的類別分數</td></tr><tr><td>旋轉框</td><td><code class="inline-code">yolo26n-obb.pt</code></td><td>obb：帶方向的方框</td></tr></tbody></table></div><p>更換任務也要更換結果讀法；分類沒有一般偵測框。類別表依模型而異，不能把 COCO 編號直接套用在 ImageNet 分類模型。n 是模型規模，與 -seg、-cls 這類任務後綴不同。</p><p class="small">參考：<a href="https://docs.ultralytics.com/models/yolo26/" target="_blank" rel="noopener noreferrer">YOLO26 模型與任務 ↗</a></p><p class="small">參考：<a href="https://docs.ultralytics.com/usage/python/" target="_blank" rel="noopener noreferrer">訓練、驗證與推論 ↗</a></p></section>    <section class="knowledge-section" id="remember"><span class="step-label">TAKEAWAYS</span><h2>帶走三句話</h2><ol class="knowledge-summary"><li><strong>YOLO</strong> 從圖片預測物件的位置、類別與信心分數。</li><li><strong>IoU</strong> 看一個預測框與正確框重疊多少；<strong>mAP</strong> 看模型在整批資料上的偵測表現。</li><li><strong>NMS</strong> 處理重複框；YOLO26 另有可選的免 NMS 模式。</li></ol><div class="page-next"><span>概念已準備好</span><a href="setup.html">下一步：準備 Python 環境 →</a></div></section>
   </article></div>
 </main>
 <footer class="footer"><div class="wrap"><div class="footer-inner"><div><a class="brand" href="index.html"><span class="brand-mark">Y</span><span>YOLO LAB<small>VISION FIELD NOTES</small></span></a><p>給高中生的 YOLO × Python 教材。先理解概念，再用程式做實驗。</p></div><nav class="footer-nav" aria-label="頁尾導覽"><a href="knowledge.html">基礎知識</a><a href="setup.html">環境準備</a><a href="results.html">讀懂結果</a><a href="demos.html">YOLO26 範例庫</a><a href="parameters.html">參數與語法</a><a href="faq.html">常見問題</a></nav></div><div class="footer-bottom"><span>YOLO LAB / LEARN BY OBSERVING</span><span>本站不收集練習資料</span></div></div></footer>

@@ -8,3 +8,4 @@ __pycache__/
 **/docs/decisions.md
 Yolo/python-lab/
 Yolo/scripts/
+.DS_Store
